@@ -502,6 +502,7 @@ mark.hl{background:rgba(255,61,3,.28); color:#fff; border-radius:3px; padding:0 
     font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
     background:var(--laranja); color:var(--sobre-laranja); padding:2px 9px; border-radius:999px; white-space:nowrap;
 }
+.date-falta{font-family:var(--mono); font-size:11px; color:var(--laranja-claro); font-variant-numeric:tabular-nums;}
 
 /* ============ O QUE MUDA ============ */
 .compare{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;}
@@ -3110,11 +3111,16 @@ html:not(.js) .decisor{display:none;}
     });
     if(proximaData){
         const falta = Math.round((proximaData.quando - inicioHoje) / 86400000);
+        const onde = proximaData.row.querySelector('.date-when');
         const selo = document.createElement('span');
         selo.className = 'date-badge';
-        selo.textContent = falta === 0 ? 'Próxima · hoje' : 'Próxima · ' + (falta === 1 ? 'falta 1 dia' : 'faltam ' + falta + ' dias');
+        selo.textContent = 'Próxima';
+        const conta = document.createElement('span');
+        conta.className = 'date-falta';
+        conta.textContent = falta === 0 ? 'é hoje' : falta === 1 ? 'falta 1 dia' : 'faltam ' + falta + ' dias';
         proximaData.row.classList.add('is-next');
-        proximaData.row.querySelector('.date-when').appendChild(selo);
+        onde.appendChild(selo);
+        onde.appendChild(conta);
     }
 
     /* ---------- Régua da transição no topo ---------- */
