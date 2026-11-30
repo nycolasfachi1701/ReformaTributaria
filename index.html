@@ -454,12 +454,15 @@ mark.hl{background:rgba(255,61,3,.28); color:#fff; border-radius:3px; padding:0 
 .tl-body h3{font-family:var(--display); font-weight:400; font-size:17px; color:var(--laranja-claro); margin-bottom:8px;}
 .tl-body p{color:var(--ink-dim); font-size:14.5px; line-height:1.7;}
 .tl-body p + p{margin-top:8px;}
+/* Selo de cada etapa: "Estamos aqui" só na etapa atual; as outras mostram "Próxima" ou "Futuro" */
 .tl-now{
-    display:none; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
-    background:var(--laranja); color:var(--sobre-laranja); font-weight:600; padding:4px 10px; border-radius:999px; margin-top:10px;
+    display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    background:transparent; color:var(--ink-dim); border:1px solid var(--border-forte); font-weight:500;
+    padding:3px 10px; border-radius:999px; margin-top:10px;
 }
 .tl-item.is-now{border-color:var(--laranja); box-shadow:0 0 0 1px var(--laranja), var(--shadow-md);}
-.tl-item.is-now .tl-now{display:inline-block;}
+.tl-item.is-now .tl-now{background:var(--laranja); border-color:var(--laranja); color:var(--sobre-laranja); font-weight:600;}
+.tl-item.is-next .tl-now{color:var(--laranja-claro); border-color:var(--laranja-escuro);}
 .tl-item.is-past{opacity:.8;}
 
 .chart-card{
@@ -493,6 +496,12 @@ mark.hl{background:rgba(255,61,3,.28); color:#fff; border-radius:3px; padding:0 
 }
 .date-row time{font-family:var(--mono); font-size:13px; font-weight:600; color:var(--laranja-claro); font-variant-numeric:tabular-nums;}
 .date-row p{color:var(--ink-dim); font-size:14.5px; line-height:1.65;}
+.date-when{display:flex; flex-direction:column; align-items:flex-start; gap:6px;}
+.date-row.is-next{border-color:var(--laranja); box-shadow:0 0 0 1px var(--laranja);}
+.date-badge{
+    font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    background:var(--laranja); color:var(--sobre-laranja); padding:2px 9px; border-radius:999px; white-space:nowrap;
+}
 
 /* ============ O QUE MUDA ============ */
 .compare{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;}
@@ -665,10 +674,122 @@ html:not(.js) .tablist{display:none;}
 .pf-cap{font-size:14px; color:var(--ink-dim); margin-top:8px; line-height:1.6;}
 .pf-nota{font-size:13px !important; color:var(--ink-faint) !important; margin-top:20px;}
 
-/* ============ CALCULADORA DE CONFERÊNCIA ============ */
-html:not(.js) .calc{display:none;}
-.calc{display:grid; grid-template-columns:1.25fr .75fr; gap:clamp(18px,3vw,32px); align-items:start; margin-top:22px;}
-.calc-fields{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+/* ============ SIMULADOR 2026 x 2027 ============ */
+html:not(.js) .sim{display:none;}
+.sim{display:grid; grid-template-columns:minmax(290px,.85fr) 1.65fr; gap:clamp(18px,3vw,32px); align-items:start; margin-top:22px;}
+.sim-form{display:grid; gap:18px;}
+.sim-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.seg{border:none; padding:0; margin:0; min-width:0;}
+.seg legend,.field .sim-label{
+    display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-dim); margin-bottom:6px; padding:0;
+}
+.seg-opts{display:flex; flex-wrap:wrap; gap:6px;}
+.seg-opts label{position:relative; cursor:pointer; flex:1 1 auto;}
+.seg-opts input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;}
+.seg-opts span{
+    display:block; height:100%; padding:9px 12px; border:1px solid var(--border-forte); border-radius:10px; background:var(--preto);
+    font-size:13px; line-height:1.4; color:var(--ink-dim); transition:border-color .2s var(--ease), background .2s var(--ease);
+}
+.seg-opts label:hover span{border-color:var(--ink-faint); color:var(--ink);}
+.seg-opts input:checked + span{background:var(--laranja); border-color:var(--laranja); color:var(--sobre-laranja); font-weight:600;}
+.seg-opts input:focus-visible + span{outline:2px solid var(--laranja-claro); outline-offset:2px;}
+.seg-opts input:disabled{cursor:not-allowed;}
+.seg-opts input:disabled + span{opacity:.5;}
+.seg-opts input:disabled:checked + span{opacity:.75;}
+.sim-help{font-size:12.5px; color:var(--ink-faint); margin-top:6px; line-height:1.55;}
+.sim-help strong{color:var(--ink-dim);}
+.sim-help.is-warn{color:var(--laranja-claro);}
+.pct{position:relative;}
+.pct::after{content:"%"; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-family:var(--mono); font-size:12px; color:var(--ink-faint); pointer-events:none;}
+.pct input,.sim select{
+    width:100%; background:var(--preto); border:1px solid var(--border-forte); border-radius:10px; color:var(--ink);
+    font-family:var(--mono); font-size:15px; padding:11px 30px 11px 12px; text-align:right; font-variant-numeric:tabular-nums;
+}
+.sim select{font-family:var(--corpo); text-align:left; padding-right:12px; font-size:14px; cursor:pointer;}
+.pct input:hover,.sim select:hover{border-color:var(--ink-faint);}
+.sim-fixo{font-family:var(--mono); font-size:13px; color:var(--ink); background:var(--surface-3); border:1px solid var(--border-soft); border-radius:10px; padding:11px 12px;}
+.sim-more{border:1px solid var(--border-soft); border-radius:12px; background:var(--preto);}
+.sim-more > summary{cursor:pointer; padding:12px 14px; font-size:13.5px; font-weight:600; color:var(--ink);}
+.sim-more > summary:hover{color:var(--laranja-claro);}
+.sim-more[open] > summary{border-bottom:1px solid var(--border-soft);}
+.sim-more .sim-more-body{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:14px;}
+.sim-ex{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px;}
+.sim-ex-label{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); margin-right:4px;}
+.sim-out{display:grid; gap:14px;}
+.sim-cols{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start;}
+.sim-col{background:var(--preto); border:1px solid var(--border-soft); border-radius:var(--radius); padding:6px 18px 16px;}
+.sim-col.is-2027{border-color:rgba(255,61,3,.5);}
+.sim-col h3{font-family:var(--display); font-weight:400; font-size:18px; color:var(--ink); padding:14px 0 8px; border-bottom:1px solid var(--border-soft);}
+.sim-col h3 small{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--laranja-claro); margin-bottom:4px;}
+.calc-line.is-doc span{color:var(--ink); font-weight:600;}
+.calc-line.is-doc b{color:var(--ink); font-size:17px;}
+.calc-line.is-liq{border-bottom:none;}
+.calc-line.is-liq span{color:var(--ink); font-weight:600;}
+.calc-line.is-liq b{color:var(--laranja-claro); font-size:17px;}
+.calc-line .is-off{color:var(--ink-faint); font-weight:400;}
+.sim-sub{margin-top:10px; padding:4px 12px 8px; border:1px dashed var(--border-forte); border-radius:10px;}
+.sim-sub-title{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); padding:8px 0 2px;}
+.sim-sub .calc-line{padding:7px 0; font-size:13px;}
+.sim-sub .calc-line:last-of-type{border-bottom:none;}
+.sim-sub p{font-size:12.5px; color:var(--ink-faint); line-height:1.55; padding-top:4px;}
+.sim-msg{font-size:13px; color:var(--laranja-claro); line-height:1.6; margin-top:10px;}
+.sim-msg:empty{display:none;}
+.sim-diff{
+    display:grid; grid-template-columns:auto 1fr 1fr; gap:10px 24px; align-items:center;
+    background:var(--surface-3); border:1px solid var(--border-soft); border-radius:var(--radius); padding:16px 20px;
+}
+.sim-diff-title{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim);}
+.sim-diff div{display:flex; flex-direction:column; gap:2px; font-size:13px; color:var(--ink-dim);}
+.sim-diff b{font-family:var(--mono); font-size:17px; font-variant-numeric:tabular-nums; color:var(--ink);}
+.sim-diff b.is-pior{color:var(--red);}
+.sim-diff b.is-melhor{color:var(--green);}
+.sim-diff small{font-family:var(--mono); font-size:12px; color:var(--ink-dim);}
+@media(max-width:1080px){ .sim{grid-template-columns:1fr;} }
+@media(max-width:640px){
+    .sim-cols,.sim-row{grid-template-columns:1fr;}
+    .sim-more .sim-more-body{grid-template-columns:1fr;}
+    .sim-diff{grid-template-columns:1fr;}
+}
+
+/* ============ PREÇO DO FRETE, BASE E ESTUDO DE CASO ============ */
+.opt-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.opt-card{background:var(--surface-2); border:1px solid var(--border-soft); border-radius:var(--radius); padding:clamp(20px,3vw,28px);}
+.opt-card.is-default{border-color:rgba(255,61,3,.5);}
+.opt-tag{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--laranja-claro);}
+.opt-card h3{font-family:var(--display); font-weight:400; font-size:clamp(22px,2.6vw,28px); color:var(--ink); margin:8px 0 12px;}
+.opt-card p{color:var(--ink-dim); font-size:14.5px; line-height:1.7;}
+.opt-card p + p{margin-top:8px;}
+.opt-eq{font-family:var(--mono); font-size:13px; color:var(--ink); background:var(--preto); border:1px solid var(--border-soft); border-radius:10px; padding:10px 12px; margin-top:14px;}
+.why-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+.g-table td.num,.g-table th.num{text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.g-table td.num{color:var(--ink);}
+.g-table td .pior{color:var(--red);}
+.g-table td .melhor{color:var(--green);}
+.tbl-note{font-size:12.5px; color:var(--ink-faint); margin-top:10px; line-height:1.6;}
+
+/* Tabelas de comparação viram cartões empilhados no celular */
+@media(max-width:640px){
+    .table-wrap.is-stack{overflow:visible; border:none;}
+    .t-stack,.g-table.is-wide.t-stack{min-width:0;}
+    .t-stack thead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+    .t-stack tr{display:block; background:var(--surface-2); border:1px solid var(--border-soft); border-radius:var(--radius-sm); padding:8px 0; margin-bottom:10px;}
+    .t-stack td{display:block; border:none !important; padding:7px 14px; text-align:left !important; white-space:normal;}
+    .t-stack td::before{content:attr(data-label); display:block; margin-bottom:2px; font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); font-weight:400;}
+    .t-stack td:first-child{color:var(--laranja-claro);}
+}
+
+/* Subseção recolhível (XML do CT-e) */
+.xml-box{border:1px solid var(--border-soft); border-radius:var(--radius); background:var(--surface-2);}
+.xml-box > summary{cursor:pointer; list-style:none; position:relative; padding:18px 54px 18px 20px; font-weight:600; font-size:15px; color:var(--ink);}
+.xml-box > summary::-webkit-details-marker{display:none;}
+.xml-box > summary::after{content:"+"; position:absolute; right:20px; top:50%; transform:translateY(-50%); font-size:24px; font-weight:400; color:var(--laranja); transition:transform .3s var(--ease); line-height:1;}
+.xml-box[open] > summary::after{transform:translateY(-50%) rotate(45deg);}
+.xml-box > summary:hover{color:var(--laranja-claro);}
+.xml-box > summary small{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--laranja-claro); font-weight:400; margin-bottom:4px;}
+.xml-body{padding:0 20px 20px;}
+.xml-body > p{color:var(--ink-dim); font-size:14px; line-height:1.7; margin-bottom:14px;}
+
 .field label{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:6px;}
 .field.is-main{grid-column:1 / -1;}
 .money{position:relative;}
@@ -757,13 +878,12 @@ html:not(.js) .decisor{display:none;}
 }
 
 @media(max-width:920px){
-    .calc{grid-template-columns:1fr;}
     .plan-q{grid-template-columns:1fr; gap:8px;}
+    .opt-grid{grid-template-columns:1fr;}
 }
 @media(max-width:640px){
     .pf-row{grid-template-columns:1fr; gap:6px;}
     .pf-ano{padding-top:0; font-size:22px;}
-    .calc-fields{grid-template-columns:1fr 1fr;}
     .rail-name{display:none;}
     .rail-years span{font-size:10px;}
 }
@@ -815,6 +935,7 @@ html:not(.js) .decisor{display:none;}
     font-family:var(--mono); font-size:11px; letter-spacing:.03em; color:var(--ink-dim);
 }
 .footer-bottom b{color:var(--laranja);}
+.hero-legis-mais{display:inline-block; margin-top:14px; font-size:13.5px;}
 
 /* ============ TO TOP ============ */
 .to-top{
@@ -926,8 +1047,10 @@ html:not(.js) .decisor{display:none;}
             <a href="#reforma" data-secoes="reforma cronograma muda">Entenda</a>
             <a class="so-menu" href="#cronograma" data-secoes="cronograma">Cronograma</a>
             <a class="so-menu" href="#muda" data-secoes="muda">O que muda</a>
+            <a href="#preco" data-secoes="preco base simulador estudo">Em 2027</a>
+            <a class="so-menu" href="#simulador" data-secoes="simulador">Simulador 2026 x 2027</a>
             <a href="#plano" data-secoes="plano">Plano de ação</a>
-            <a href="#config" data-secoes="config">Configurar</a>
+            <a href="#config" data-secoes="config legislacao">Configurar</a>
             <a href="#faq" data-secoes="faq">Dúvidas</a>
         </nav>
         <div class="nav-right">
@@ -950,12 +1073,12 @@ html:not(.js) .decisor{display:none;}
                 <div class="hero-eyebrow hero-boot" style="--d:60ms">Reforma Tributária · IBS e CBS</div>
                 <h1 class="hero-boot" style="--d:140ms">IBS e CBS no Atua: o que muda e <span class="hl">como configurar</span></h1>
                 <p class="lede hero-boot" style="--d:240ms">
-                    A Reforma Tributária do consumo troca PIS, COFINS, ICMS e ISS por dois novos tributos: a CBS e o IBS. Em 2026, ano de teste, seus documentos já saem com os dois destacados, sem mudar o valor cobrado do cliente. A partir de 2027 a CBS passa a ser cobrada de fato e o IBS/CBS é somado ao valor do frete. Aqui você encontra as datas, o impacto para o transportador e o que conferir no sistema.
+                    A Reforma Tributária do consumo troca PIS, COFINS, ICMS e ISS por dois novos tributos: a CBS e o IBS. Em 2026, ano de teste, seus documentos já saem com os dois destacados, sem mudar o valor cobrado do cliente. A partir de 2027 a CBS passa a ser cobrada de fato e o IBS/CBS entra no preço do frete: somado a ele ou incluído nele, conforme a opção que você escolher. Aqui você encontra as datas, o impacto para o transportador, um simulador 2026 x 2027 e o que conferir no sistema.
                 </p>
                 <div class="hero-facts hero-boot" style="--d:320ms">
                     <div class="fact"><b>0,9%</b><span>CBS em 2026</span></div>
                     <div class="fact"><b>0,1%</b><span>IBS em 2026</span></div>
-                    <div class="fact is-accent" id="factContagem" hidden><b id="diasPara2027">—</b><span>dias para 01/01/2027</span></div>
+                    <div class="fact is-accent" id="factContagem"><b id="diasPara2027">01/01/2027</b><span id="diasPara2027Rot">início da cobrança da CBS</span></div>
                 </div>
                 <div class="hero-actions hero-boot" style="--d:400ms">
                     <a class="btn btn-primary" href="#ajuda">Buscar dúvida</a>
@@ -968,10 +1091,12 @@ html:not(.js) .decisor{display:none;}
                     <li><a href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm" target="_blank" rel="noopener noreferrer"><span>Emenda Constitucional nº 132/2023<small>Cria o IBS, a CBS e o Imposto Seletivo</small></span></a></li>
                     <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm" target="_blank" rel="noopener noreferrer"><span>Lei Complementar nº 214/2025<small>Regulamenta o IBS e a CBS</small></span></a></li>
                     <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm" target="_blank" rel="noopener noreferrer"><span>Lei Complementar nº 227/2026<small>Comitê Gestor do IBS e ajustes na LC 214</small></span></a></li>
+                    <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp224.htm" target="_blank" rel="noopener noreferrer"><span>Lei Complementar nº 224/2025<small>Redução de benefícios fiscais federais</small></span></a></li>
                     <li><a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo" target="_blank" rel="noopener noreferrer"><span>Reforma Tributária do Consumo<small>Programa da Receita Federal</small></span></a></li>
                     <li><a href="https://www.gov.br/nfse/pt-br" target="_blank" rel="noopener noreferrer"><span>Portal da NFS-e<small>Tabelas de NBS, indicadores e classificação</small></span></a></li>
                 </ul>
-                <div class="hero-updated">Conteúdo atualizado em 12/11/2026</div>
+                <a class="doc-link hero-legis-mais" href="#legislacao">Ver a base legal completa →</a>
+                <div class="hero-updated">Conteúdo atualizado em 30/11/2026</div>
             </aside>
         </div>
 
@@ -1034,6 +1159,12 @@ html:not(.js) .decisor{display:none;}
                 <button type="button" class="help-tag">Rumo</button>
                 <button type="button" class="help-tag">Crédito</button>
                 <button type="button" class="help-tag">2027</button>
+                <button type="button" class="help-tag">Incluso</button>
+                <button type="button" class="help-tag">+ IBS/CBS</button>
+                <button type="button" class="help-tag">Base do ICMS</button>
+                <button type="button" class="help-tag">Multa e Juros</button>
+                <button type="button" class="help-tag">14/12/2026</button>
+                <button type="button" class="help-tag">Simulador 2027</button>
             </div>
 
             <div class="search-result" id="searchResult" aria-live="polite"></div>
@@ -1120,7 +1251,7 @@ html:not(.js) .decisor{display:none;}
         </div>
 
         <ol class="timeline" id="timeline">
-            <li class="tl-item buscavel" id="tl-2026" data-titulo="2026 — ano de teste" data-de="2026" data-ate="2026">
+            <li class="tl-item is-now buscavel" id="tl-2026" data-titulo="2026 — ano de teste" data-de="2026" data-ate="2026">
                 <div class="tl-when">2026<small>a partir de 01/01</small><span class="tl-now">Estamos aqui</span></div>
                 <div class="tl-body">
                     <h3>Ano de teste</h3>
@@ -1128,8 +1259,8 @@ html:not(.js) .decisor{display:none;}
                     <p>ICMS, ISS, PIS e COFINS <strong>continuam</strong> sendo calculados e pagos normalmente. <strong>O Simples Nacional fica fora do teste.</strong></p>
                 </div>
             </li>
-            <li class="tl-item buscavel" id="tl-2027" data-titulo="2027 — CBS cobrada de fato, fim do PIS e da COFINS" data-de="2027" data-ate="2027">
-                <div class="tl-when">2027<small>a partir de 01/01</small><span class="tl-now">Estamos aqui</span></div>
+            <li class="tl-item is-next buscavel" id="tl-2027" data-titulo="2027 — CBS cobrada de fato, fim do PIS e da COFINS" data-de="2027" data-ate="2027">
+                <div class="tl-when">2027<small>a partir de 01/01</small><span class="tl-now">Próxima</span></div>
                 <div class="tl-body">
                     <h3>A CBS passa a ser cobrada de fato</h3>
                     <p><strong>PIS e COFINS são extintos.</strong> O IPI vai a zero (com exceções, como a Zona Franca de Manaus) e começa o Imposto Seletivo. O IBS continua simbólico: <strong>0,05% estadual + 0,05% municipal</strong>. Em 2027 e 2028 a alíquota da CBS é reduzida em 0,1 ponto para compensar esse IBS.</p>
@@ -1137,21 +1268,21 @@ html:not(.js) .decisor{display:none;}
                 </div>
             </li>
             <li class="tl-item buscavel" id="tl-2028" data-titulo="2028" data-de="2028" data-ate="2028">
-                <div class="tl-when">2028<span class="tl-now">Estamos aqui</span></div>
+                <div class="tl-when">2028<span class="tl-now">Futuro</span></div>
                 <div class="tl-body">
                     <h3>Igual a 2027</h3>
                     <p>Seguem as mesmas regras de 2027.</p>
                 </div>
             </li>
             <li class="tl-item buscavel" id="tl-2029" data-titulo="2029 a 2032 — troca gradual ICMS/ISS por IBS" data-de="2029" data-ate="2032">
-                <div class="tl-when">2029–2032<span class="tl-now">Estamos aqui</span></div>
+                <div class="tl-when">2029–2032<span class="tl-now">Futuro</span></div>
                 <div class="tl-body">
                     <h3>Troca gradual do ICMS e do ISS pelo IBS</h3>
                     <p>O ICMS e o ISS caem para 90% da alíquota em 2029, 80% em 2030, 70% em 2031 e 60% em 2032. O IBS sobe na proporção inversa.</p>
                 </div>
             </li>
             <li class="tl-item buscavel" id="tl-2033" data-titulo="2033 — fim do ICMS e do ISS" data-de="2033" data-ate="9999">
-                <div class="tl-when">2033<small>a partir de 01/01</small><span class="tl-now">Estamos aqui</span></div>
+                <div class="tl-when">2033<small>a partir de 01/01</small><span class="tl-now">Futuro</span></div>
                 <div class="tl-body">
                     <h3>ICMS e ISS são extintos</h3>
                     <p>O IBS passa a valer com a alíquota cheia.</p>
@@ -1185,19 +1316,21 @@ html:not(.js) .decisor{display:none;}
         </div>
 
         <div class="block">
-            <div class="note buscavel" data-titulo="Alíquotas de 2027 em diante são de referência">
-                <strong>Sobre as alíquotas de 2027 em diante:</strong> elas são <strong>de referência</strong> e dependem de resolução do Senado. Até 10/11/2026, a da CBS de 2027 não estava fixada. Para qualquer número de 2027 em diante, consulte o texto oficial da LC 214/2025, que já foi alterado pelas LC 224 e LC 227/2026, e valide com a sua contabilidade.
+            <div class="note buscavel" id="nota-cbs-2027" data-titulo="Alíquota da CBS de 2027: cálculo do TCU e resolução do Senado">
+                <strong>Sobre a alíquota da CBS de 2027:</strong> o TCU calculou em 28/10/2026 a alíquota de referência de <strong>11,3468%</strong> (arredondada para <strong>11,3%</strong>). Com a redução transitória de 0,1 ponto prevista para 2027 e 2028, a CBS efetiva seria <strong>11,2%</strong>. O Senado Federal tem até <strong>15/12/2026</strong> para fixar a alíquota definitiva por resolução; até lá, os valores são provisórios. Valide qualquer número de 2027 em diante com a sua contabilidade e com o texto oficial da LC 214/2025.
             </div>
         </div>
 
         <div class="block">
             <h3 class="sub-title">Datas que o Atua usa</h3>
-            <div class="date-list">
-                <div class="date-row buscavel" data-titulo="20/10/2025 — grupo IBS/CBS no XML do CT-e"><time datetime="2025-10-20">20/10/2025</time><p>O CT-e emitido em produção pode levar o grupo IBS/CBS no XML.</p></div>
-                <div class="date-row buscavel" data-titulo="01/01/2026 — NF-e e NFS-e bloqueadas sem os códigos"><time datetime="2026-01-01">01/01/2026</time><p>A NF-e (versão “4.00 + Ref. Trib.”) e a NFS-e passam a ser <strong>bloqueadas</strong> se faltarem os códigos de IBS/CBS. Antes era só aviso.</p></div>
-                <div class="date-row buscavel" data-titulo="31/08/2026 — inscrição SUFRAMA no XML do CT-e"><time datetime="2026-08-31">31/08/2026</time><p>A inscrição SUFRAMA do emitente na Zona Franca de Manaus e nas Áreas de Livre Comércio passa a ir no XML do CT-e.</p></div>
-                <div class="date-row buscavel" data-titulo="14/12/2026 — Valor Líquido da Prestação no XML do CT-e"><time datetime="2026-12-14">14/12/2026</time><p>O “Valor Líquido da Prestação” passa a ir no XML do CT-e em produção.</p></div>
-                <div class="date-row buscavel" data-titulo="01/01/2027 — regras de 2027 no sistema"><time datetime="2027-01-01">01/01/2027</time><p>Passam a valer as regras de 2027 no sistema: IBS/CBS somado ao valor do frete, campo <strong>Somar IBS/CBS na base</strong> do ICMS e opção <strong>Simples Nacional - Regime Regular</strong>.</p></div>
+            <div class="date-list" id="datasAtua">
+                <div class="date-row buscavel" data-titulo="20/10/2025 — grupo IBS/CBS no XML do CT-e"><div class="date-when"><time datetime="2025-10-20">20/10/2025</time></div><p>O CT-e emitido em produção pode levar o grupo IBS/CBS no XML.</p></div>
+                <div class="date-row buscavel" data-titulo="01/01/2026 — NF-e e NFS-e bloqueadas sem os códigos"><div class="date-when"><time datetime="2026-01-01">01/01/2026</time></div><p>A NF-e (versão “4.00 + Ref. Trib.”) e a NFS-e passam a ser <strong>bloqueadas</strong> se faltarem os códigos de IBS/CBS. Antes era só aviso.</p></div>
+                <div class="date-row buscavel" data-titulo="03/08/2026 — fim da versão 4.00 do CT-e sem a reforma"><div class="date-when"><time datetime="2026-08-03">03/08/2026</time></div><p>Fim da versão 4.00 do CT-e sem a reforma. Vale a <strong>“4.00 + Ref. Trib.”</strong>.</p></div>
+                <div class="date-row buscavel" data-titulo="31/08/2026 — inscrição SUFRAMA no XML do CT-e"><div class="date-when"><time datetime="2026-08-31">31/08/2026</time></div><p>A inscrição SUFRAMA do emitente na Zona Franca de Manaus e nas Áreas de Livre Comércio passa a ir no XML do CT-e.</p></div>
+                <div class="date-row is-next buscavel" id="data-14-12" data-titulo="14/12/2026 — valor líquido, Valor Total do Documento, Simples zerado e CT-e de Multa e Juros em produção"><div class="date-when"><time datetime="2026-12-14">14/12/2026</time><span class="date-badge">Próxima</span></div><p>Passam a valer em produção: o <strong>valor líquido da prestação</strong> no XML, o <strong>Valor Total do Documento</strong> para quem não destaca IBS/CBS, o <strong>grupo do Simples Nacional com valores zerados</strong> no XML e o <strong>CT-e de Multa e Juros</strong>.</p></div>
+                <div class="date-row buscavel" data-titulo="15/12/2026 — prazo do Senado para a alíquota da CBS de 2027"><div class="date-when"><time datetime="2026-12-15">15/12/2026</time></div><p>Prazo para o Senado Federal fixar por resolução a alíquota de referência da CBS de 2027.</p></div>
+                <div class="date-row buscavel" data-titulo="01/01/2027 — regras de 2027 no sistema"><div class="date-when"><time datetime="2027-01-01">01/01/2027</time></div><p>Passam a valer as regras de 2027 no sistema: a opção <strong>IBS/CBS</strong> (+ IBS/CBS ou Incluso) passa a mudar o valor cobrado, o campo <strong>Somar IBS/CBS na base</strong> do ICMS começa a valer e a opção <strong>Simples Nacional - Regime Regular</strong> fica disponível.</p></div>
             </div>
         </div>
     </div>
@@ -1239,7 +1372,7 @@ html:not(.js) .decisor{display:none;}
                 <div class="col-kicker">Ano de teste</div>
                 <h3>Em 2026</h3>
                 <ul class="item-list">
-                    <li><strong>Todo CT-e, NF-e e NFS-e sai com IBS e CBS destacados</strong>, com base, alíquota, valor, CST (situação tributária) e Classificação Tributária. É informativo: em 2026 nada muda no valor cobrado do cliente.</li>
+                    <li><strong>Todo CT-e, NF-e e NFS-e sai com IBS e CBS destacados, exceto para empresas do Simples Nacional - Padrão</strong>, com base, alíquota, valor, CST (situação tributária) e Classificação Tributária. É informativo: em 2026 nada muda no valor cobrado do cliente.</li>
                     <li><strong>A base de cálculo do IBS/CBS é o valor total do frete menos os tributos atuais:</strong> ICMS, DIFAL, FCP, PIS, COFINS e ISS. Por isso os cadastros de PIS/COFINS e ICMS influenciam direto no valor do IBS/CBS.</li>
                     <li><strong>Cada operação precisa da classificação certa.</strong> Frete de carga para exportação é <strong>imune</strong> (CST 410), frete entre cooperativas tem tratamento próprio, e assim por diante. Classificação errada no XML gera informação fiscal errada.</li>
                     <li><strong>Simples Nacional:</strong> não destaca IBS/CBS em 2026.</li>
@@ -1250,54 +1383,367 @@ html:not(.js) .decisor{display:none;}
                 <div class="col-kicker">Cobrança de fato</div>
                 <h3>A partir de 2027</h3>
                 <ul class="item-list">
-                    <li><strong>O IBS/CBS passa a ser somado ao valor do frete.</strong> O total cobrado do tomador passa a incluir a CBS e o IBS. Isso altera o valor da fatura, dos títulos a receber, a base de comissão e o resultado.</li>
-                    <li><strong>O ICMS do frete passa a incidir também sobre o IBS/CBS</strong>, conforme o campo <strong>Somar IBS/CBS na base</strong> das alíquotas de ICMS.</li>
+                    <li><strong>O IBS/CBS entra no preço do frete.</strong> Com a opção <strong>+ IBS/CBS</strong> (padrão), ele é somado ao frete e o total cobrado do tomador passa a incluir a CBS e o IBS, o que muda a fatura e os títulos a receber. Com <strong>Incluso</strong>, o valor cobrado não muda e o imposto sai de dentro dele. <a class="doc-link" href="#preco">Como funciona o preço do frete →</a></li>
+                    <li><strong>Por padrão, o ICMS do frete passa a incidir também sobre o IBS/CBS</strong>, conforme o campo <strong>Somar IBS/CBS na base</strong> das alíquotas de ICMS. O tema não está pacificado: defina com a contabilidade, por UF. <a class="doc-link" href="#base">Entenda a base de cálculo →</a></li>
                     <li><strong>PIS e COFINS acabam.</strong> A CBS passa a ser recolhida de fato, e as exportações para a contabilidade deixam de contar o tributo como receita.</li>
                     <li><strong>Contrato de frete / CIOT:</strong> o valor do frete enviado à administradora do CIOT (E-Frete) sai <strong>sem</strong> o IBS/CBS.</li>
                     <li><strong>Crédito nas compras:</strong> como o IBS/CBS não é cumulativo, o imposto pago em combustível, peças e serviços vira crédito. O Atua já separa o IBS/CBS das despesas lançadas.</li>
                     <li><strong>Simples Nacional:</strong> a empresa escolhe entre continuar no <strong>Simples Nacional - Padrão</strong>, que recolhe o IBS/CBS no DAS e não destaca o imposto, e o <strong>Simples Nacional - Regime Regular</strong>, que recolhe por fora, destaca o IBS/CBS e permite que o tomador tome crédito. Nos dois casos o documento continua identificando a empresa como Simples Nacional. Essa escolha é decisão da contabilidade. <a class="doc-link" href="#cfg-simples-como" data-alvo="cfg-simples-como">Ver como funciona →</a></li>
-                    <li><strong>Transportador autônomo (TAC):</strong> a LC 214/2025 prevê crédito presumido de IBS/CBS para quem contrata frete de transportador autônomo pessoa física não contribuinte. Confira o artigo com a contabilidade. <strong>O Atua ainda não trata esse crédito.</strong></li>
+                    <li><strong>Transportador autônomo (TAC) ou MEI:</strong> a LC 214/2025 prevê crédito presumido de IBS/CBS para quem contrata frete de transportador autônomo pessoa física não contribuinte ou MEI, com evento próprio no CT-e. Confira o artigo com a contabilidade. <strong>O Atua ainda não trata esse crédito.</strong></li>
                 </ul>
-            </div>
-        </div>
-
-        <div class="block">
-            <h3 class="sub-title">Confira o IBS/CBS de um CT-e em 2026</h3>
-            <div class="chart-card buscavel" id="calculadora" data-titulo="Calculadora: base de cálculo e valor do IBS/CBS em 2026">
-                <p>O sistema parte do valor total do frete e desconta os tributos atuais. Qualquer ajuste nos cadastros de ICMS e de PIS/COFINS muda o IBS/CBS calculado. Digite os valores de um CT-e para conferir.</p>
-                <div class="formula" aria-label="Base do IBS/CBS é igual ao valor total do frete menos ICMS, DIFAL, FCP, PIS, COFINS e ISS">
-                    <span class="is-res">Base IBS/CBS</span><i>=</i>
-                    <span>Valor total do frete</span><i>−</i>
-                    <span>ICMS</span><i>−</i><span>DIFAL</span><i>−</i><span>FCP</span><i>−</i><span>PIS</span><i>−</i><span>COFINS</span><i>−</i><span>ISS</span>
-                </div>
-
-                <div class="calc">
-                    <form class="calc-fields" id="calcForm" novalidate autocomplete="off">
-                        <div class="field is-main"><label for="cFrete">Valor total do frete</label><div class="money"><input id="cFrete" name="frete" type="text" inputmode="decimal" value="1.000,00"></div></div>
-                        <div class="field"><label for="cIcms">ICMS</label><div class="money"><input id="cIcms" name="icms" type="text" inputmode="decimal" value="120,00"></div></div>
-                        <div class="field"><label for="cPis">PIS</label><div class="money"><input id="cPis" name="pis" type="text" inputmode="decimal" value="6,50"></div></div>
-                        <div class="field"><label for="cCofins">COFINS</label><div class="money"><input id="cCofins" name="cofins" type="text" inputmode="decimal" value="30,00"></div></div>
-                        <div class="field"><label for="cDifal">DIFAL</label><div class="money"><input id="cDifal" name="difal" type="text" inputmode="decimal" placeholder="0,00"></div></div>
-                        <div class="field"><label for="cFcp">FCP</label><div class="money"><input id="cFcp" name="fcp" type="text" inputmode="decimal" placeholder="0,00"></div></div>
-                        <div class="field"><label for="cIss">ISS</label><div class="money"><input id="cIss" name="iss" type="text" inputmode="decimal" placeholder="0,00"></div></div>
-                    </form>
-                    <div class="calc-out" aria-live="polite">
-                        <div class="calc-line is-base"><span>Base IBS/CBS</span><b id="oBase">—</b></div>
-                        <div class="calc-line"><span>CBS (0,9%)</span><b id="oCbs">—</b></div>
-                        <div class="calc-line"><span>IBS UF (0,1%)</span><b id="oIbsUf">—</b></div>
-                        <div class="calc-line"><span>IBS Mun. (0%)</span><b id="oIbsMun">—</b></div>
-                        <div class="calc-line"><span>Total cobrado em 2026</span><b id="oTotal">—</b></div>
-                        <p class="calc-msg" id="calcMsg"></p>
-                    </div>
-                </div>
-                <p class="calc-nota">Os campos começam com valores de exemplo: troque pelos do seu CT-e. É uma conferência aproximada, porque o sistema usa os valores gravados no documento e pode arredondar de forma diferente. Não vale para o Simples Nacional - Padrão, que não destaca IBS/CBS, nem para frete de exportação, em que a base fica zerada.</p>
             </div>
         </div>
 
         <div class="important-box">
             <div class="important-title">Prepare-se para 2027</div>
             <div class="important-text">
-                Como o IBS e a CBS passam a ser somados ao frete, <strong>revise as tabelas de frete e os contratos com os clientes</strong> antes de 01/01/2027. O total do CT-e, a fatura e os títulos a receber vão refletir o imposto.
+                Com a opção <strong>+ IBS/CBS</strong>, o IBS e a CBS passam a ser somados ao frete: <strong>revise as tabelas de frete e os contratos com os clientes</strong> antes de 01/01/2027. O total do CT-e, a fatura e os títulos a receber vão refletir o imposto. <a class="doc-link" href="#simulador">Simule o mesmo CT-e em 2026 e em 2027 →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ PREÇO DO FRETE EM 2027 ============ -->
+<section class="reveal" id="preco" data-nome="Preço do frete em 2027">
+    <div class="wrap">
+        <div class="sec-head">
+            <div class="sec-tag">Preço do frete em 2027</div>
+            <h2>Como funciona o preço do frete em 2027</h2>
+            <p>A opção <strong>IBS/CBS</strong> é obrigatória e define como o imposto entra no preço: somado ao frete ou incluído nele. Em 2026 ela não muda o valor cobrado. Ela passa a fazer diferença a partir de 01/01/2027, ou antes disso na simulação em homologação.</p>
+        </div>
+
+        <div class="opt-grid">
+            <article class="opt-card is-default buscavel" id="preco-mais" data-titulo="Opção + IBS/CBS (padrão): imposto somado ao frete">
+                <div class="opt-tag">Padrão</div>
+                <h3>+ IBS/CBS</h3>
+                <p>O IBS e a CBS são <strong>somados</strong> ao valor do frete. O tomador paga o frete mais o imposto.</p>
+                <div class="opt-eq">Tomador paga = frete + IBS + CBS</div>
+            </article>
+            <article class="opt-card buscavel" id="preco-incluso" data-titulo="Opção Incluso: imposto extraído do valor cobrado">
+                <div class="opt-tag">Preço fechado</div>
+                <h3>Incluso</h3>
+                <p>O valor cobrado <strong>não muda</strong>. O IBS e a CBS são extraídos de dentro dele, e o transportador absorve o imposto.</p>
+                <div class="opt-eq">Tomador paga = valor combinado, com IBS + CBS dentro</div>
+            </article>
+        </div>
+
+        <div class="block">
+            <div class="cfg-list">
+                <div class="cfg-item buscavel" id="preco-onde" data-titulo="Onde configurar a opção IBS/CBS: ordem de prioridade (Ordem, Lote, Cliente, Parâmetro)">
+                    <div class="cfg-path">Ordem de Carregamento · Lote de Carregamento · Cadastro de Cliente · Parâmetro Empresa Grupo</div>
+                    <div class="cfg-field">Onde configurar: vale a primeira preenchida</div>
+                    <ol class="steps">
+                        <li><strong>Ordem de Carregamento</strong>, só na emissão automática</li>
+                        <li><strong>Lote de Carregamento</strong></li>
+                        <li><strong>Cadastro de Cliente</strong>, do pagador do frete</li>
+                        <li><strong>Parâmetro Empresa Grupo</strong></li>
+                    </ol>
+                    <p style="margin-top:10px">Sem nenhuma preenchida, vale <strong>+ IBS/CBS</strong>.</p>
+                </div>
+                <div class="cfg-item buscavel" id="preco-tela" data-titulo="Opção IBS/CBS na Emissão de CT-e e na Manutenção do CTRC (Total sem IBS/CBS)">
+                    <div class="cfg-path">Emissão de CT-e · Manutenção do CTRC</div>
+                    <div class="cfg-field">Na emissão e no CTRC</div>
+                    <p>A opção também aparece na <strong>Emissão de CT-e</strong> e na <strong>Manutenção do CTRC</strong>, com o quadro <strong>IBS / CBS</strong> mostrando o <strong>Total sem IBS/CBS</strong>.</p>
+                    <p>Ela só aparece para empresas que destacam IBS/CBS. Se ficar sem preenchimento, aparece a mensagem:</p>
+                    <div class="msg-list"><div class="msg err">Preencha o campo IBS/CBS!</div></div>
+                </div>
+                <div class="cfg-item cfg-wide buscavel" id="preco-incluso-bloqueio" data-titulo="IBS/CBS “Incluso” não disponível para este CT-e: o ICMS dele não leva o IBS/CBS na base">
+                    <div class="cfg-path">Emissão de CT-e</div>
+                    <div class="cfg-field">Quando o Incluso é bloqueado</div>
+                    <p><strong>Incluso</strong> só funciona quando o ICMS do CT-e leva o IBS/CBS na base. Se não levar, a emissão é bloqueada com a mensagem:</p>
+                    <div class="msg-list"><div class="msg err">IBS/CBS "Incluso" não disponível para este CT-e: o ICMS dele não leva o IBS/CBS na base…</div></div>
+                    <p style="margin-top:10px">A mensagem diz de onde veio o Incluso: Ordem, Lote, Cliente ou Parâmetro. Troque para <strong>+ IBS/CBS</strong> nesse ponto.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="block">
+            <h3 class="sub-title">O que muda nos valores a partir de 2027</h3>
+            <div class="table-wrap is-stack buscavel" id="preco-valores" data-titulo="IBS/CBS no Valor Total do CTRC, na fatura e nos títulos; comissão e resultado sem IBS/CBS; DACTE">
+                <table class="g-table t-stack">
+                    <thead><tr><th>Onde</th><th>Como fica</th></tr></thead>
+                    <tbody>
+                        <tr><td data-label="Onde">Valor Total do CTRC, fatura e títulos</td><td data-label="Como fica">O IBS/CBS compõe o valor.</td></tr>
+                        <tr><td data-label="Onde">Comissão, resultado e custo fixo</td><td data-label="Como fica">Continuam calculados sobre o valor sem IBS/CBS.</td></tr>
+                        <tr><td data-label="Onde">DACTE</td><td data-label="Como fica">O “Total do Serviço” sai sem IBS/CBS e aparece o quadro <strong>VALOR TOTAL DO DOCUMENTO</strong>.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ BASE DE CÁLCULO ============ -->
+<section class="reveal" id="base" data-nome="Base de cálculo">
+    <div class="wrap">
+        <div class="sec-head">
+            <div class="sec-tag">ICMS e IBS/CBS</div>
+            <h2>ICMS e IBS/CBS: a base de cálculo</h2>
+            <p>Os dois tributos convivem até 2032. Uma direção da conta está definida em lei; a outra ainda não.</p>
+        </div>
+
+        <div class="compare">
+            <div class="col-year buscavel" id="base-ibs" data-titulo="Base do IBS/CBS no CT-e: o ICMS fica fora (LC 214/2025)">
+                <div class="col-kicker">Definido em lei</div>
+                <h3>O ICMS sai da base do IBS/CBS</h3>
+                <ul class="item-list">
+                    <li>A <strong>LC 214/2025</strong> tira o ICMS da base do IBS e da CBS.</li>
+                    <li>No CT-e, a base do IBS/CBS é o valor total menos ICMS, DIFAL, FCP, PIS, COFINS e ISS.</li>
+                </ul>
+                <div class="formula" aria-label="Base do IBS/CBS é igual ao valor total menos ICMS, DIFAL, FCP, PIS, COFINS e ISS">
+                    <span class="is-res">Base IBS/CBS</span><i>=</i>
+                    <span>Valor total</span><i>−</i><span>ICMS</span><i>−</i><span>DIFAL</span><i>−</i><span>FCP</span><i>−</i><span>PIS</span><i>−</i><span>COFINS</span><i>−</i><span>ISS</span>
+                </div>
+            </div>
+            <div class="col-year is-2027 buscavel" id="base-icms" data-titulo="IBS/CBS na base do ICMS: tema não pacificado e judicializado">
+                <div class="col-kicker">Não pacificado</div>
+                <h3>O IBS/CBS entra na base do ICMS?</h3>
+                <ul class="item-list">
+                    <li>A direção inversa <strong>não está pacificada</strong>: há divergência entre estados e contribuintes, e o tema está judicializado.</li>
+                    <li>Por isso o Atua deixa a decisão configurável, por UF ou por regra de ICMS.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="block">
+            <div class="cfg-list">
+                <div class="cfg-item cfg-wide buscavel" id="base-atua" data-titulo="Somar IBS/CBS na base: Alíquota de ICMS por UF, ICMS por Produto Transportado e ICMS por Atividade">
+                    <div class="cfg-path">Alíquota de ICMS por UF · ICMS por Produto Transportado · ICMS por Atividade</div>
+                    <div class="cfg-field">Somar IBS/CBS na base</div>
+                    <ul class="item-list">
+                        <li><strong>Em branco ou Sim:</strong> o IBS/CBS entra na base do ICMS a partir de 2027.</li>
+                        <li><strong>Não:</strong> deixa de somar naquela UF ou regra.</li>
+                        <li>Só aceita vigência a partir de 01/01/2027.</li>
+                        <li>Não se aplica a ICMS com presunção nem à regra de ICMS de MG.</li>
+                    </ul>
+                    <p style="margin-top:10px">Com vigência anterior, aparece a mensagem:</p>
+                    <div class="msg-list"><div class="msg err">O campo [Somar IBS/CBS na base] só pode ser informado com vigência a partir de 01/01/2027!</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="important-box">
+            <div class="important-title">Recomendação</div>
+            <div class="important-text">
+                Defina com a sua contabilidade, <strong>por UF</strong>, qual hipótese adotar, e inclua <strong>cláusula de repasse tributário</strong> nos contratos. <a class="doc-link" href="#simulador">Compare as duas hipóteses no simulador →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ SIMULADOR 2026 x 2027 ============ -->
+<section class="reveal" id="simulador" data-nome="Simulador 2026 x 2027">
+    <div class="wrap">
+        <div class="sec-head">
+            <div class="sec-tag">Simulador</div>
+            <h2>Mesmo CT-e: 2026 x 2027</h2>
+            <p>Informe o frete e veja, lado a lado, os tributos e o líquido do mesmo CT-e hoje e a partir de 01/01/2027. O resultado muda enquanto você digita.</p>
+        </div>
+
+        <div class="chart-card buscavel" id="sim" data-titulo="Simulador 2027: o mesmo CT-e em 2026 e em 2027 (+ IBS/CBS, Incluso, base do ICMS)">
+            <noscript><p>O simulador precisa de JavaScript. Os números dos três cenários estão no estudo de caso, logo abaixo.</p></noscript>
+            <div class="sim">
+                <form class="sim-form" id="simForm" novalidate autocomplete="off">
+                    <div class="field is-main"><label for="sFrete">Valor do frete</label><div class="money"><input id="sFrete" name="frete" type="text" inputmode="decimal" value="1.000,00"></div></div>
+
+                    <fieldset class="seg">
+                        <legend>Como o ICMS entra no preço</legend>
+                        <div class="seg-opts">
+                            <label><input type="radio" name="icmsModo" value="embutido" checked><span>Embutido (o valor já contém o ICMS)</span></label>
+                            <label><input type="radio" name="icmsModo" value="grossup"><span>Por fora / gross up (o valor é líquido de ICMS)</span></label>
+                        </div>
+                    </fieldset>
+
+                    <div class="sim-row">
+                        <div class="field"><label for="sIcms">Alíquota de ICMS</label><div class="pct"><input id="sIcms" name="icms" type="text" inputmode="decimal" value="12"></div></div>
+                        <div class="field">
+                            <label for="sCbs">Referência da CBS 2027</label>
+                            <div class="pct"><input id="sCbs" name="cbs" type="text" inputmode="decimal" value="11,3" aria-describedby="sCbsEf"></div>
+                        </div>
+                    </div>
+                    <p class="sim-help" id="sCbsEf" style="margin-top:-10px">CBS efetiva = referência − 0,1 p.p. = <strong>11,2%</strong></p>
+
+                    <div class="field">
+                        <label for="sRegime">Regime</label>
+                        <select id="sRegime" name="regime" aria-describedby="sRegimeAj">
+                            <option value="real" selected>Lucro Real</option>
+                            <option value="presumido">Lucro Presumido</option>
+                            <option value="simples">Simples Nacional - Padrão</option>
+                        </select>
+                        <p class="sim-help" id="sRegimeAj">PIS 1,65% + COFINS 7,60% = 9,25%</p>
+                    </div>
+
+                    <fieldset class="seg" id="sPisBox">
+                        <legend>PIS/COFINS de 2026 calculado</legend>
+                        <div class="seg-opts">
+                            <label><input type="radio" name="pisBase" value="sem"><span>Sem o ICMS na base</span></label>
+                            <label><input type="radio" name="pisBase" value="com" checked><span>Com o ICMS na base</span></label>
+                        </div>
+                        <p class="sim-help">Confirme com a contabilidade qual é o seu caso.</p>
+                    </fieldset>
+
+                    <fieldset class="seg" id="sOpcaoBox">
+                        <legend>Opção IBS/CBS em 2027</legend>
+                        <div class="seg-opts">
+                            <label><input type="radio" name="opcao" value="mais" checked><span>+ IBS/CBS</span></label>
+                            <label><input type="radio" name="opcao" value="incluso"><span>Incluso</span></label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="seg" id="sSomarBox">
+                        <legend>ICMS de 2027 com IBS/CBS na base</legend>
+                        <div class="seg-opts">
+                            <label><input type="radio" name="somar" value="sim" checked><span>Sim (padrão do sistema)</span></label>
+                            <label><input type="radio" name="somar" value="nao"><span>Não (hipótese conservadora)</span></label>
+                        </div>
+                        <p class="sim-help is-warn" id="sSomarAviso" hidden>Com Incluso, o ICMS precisa levar o IBS/CBS na base. Sem isso, a emissão é bloqueada com a mensagem “IBS/CBS "Incluso" não disponível para este CT-e”.</p>
+                    </fieldset>
+
+                    <div class="field">
+                        <span class="sim-label" id="lblIbs27">IBS 2027 (fixo)</span>
+                        <div class="sim-fixo" role="note" aria-labelledby="lblIbs27">0,05% UF + 0,05% Mun., em todo o país</div>
+                    </div>
+
+                    <details class="sim-more">
+                        <summary>Mais valores: DIFAL, FCP e ISS</summary>
+                        <div class="sim-more-body">
+                            <div class="field"><label for="sDifal">DIFAL</label><div class="money"><input id="sDifal" name="difal" type="text" inputmode="decimal" placeholder="0,00"></div></div>
+                            <div class="field"><label for="sFcp">FCP</label><div class="money"><input id="sFcp" name="fcp" type="text" inputmode="decimal" placeholder="0,00"></div></div>
+                            <div class="field"><label for="sIss">ISS</label><div class="money"><input id="sIss" name="iss" type="text" inputmode="decimal" placeholder="0,00"></div></div>
+                        </div>
+                        <p class="sim-help" style="padding:0 14px 14px; margin:0">Esses valores reduzem a base do IBS/CBS.</p>
+                    </details>
+                </form>
+
+                <div class="sim-out">
+                    <div class="sim-cols">
+                        <div class="sim-col">
+                            <h3><small>2026</small>Como é hoje</h3>
+                            <div class="calc-line is-doc"><span>Valor do documento</span><b data-o="d26">—</b></div>
+                            <div class="calc-line"><span>ICMS</span><b data-o="icms26">—</b></div>
+                            <div class="calc-line"><span>PIS/COFINS</span><b data-o="pis26">—</b></div>
+                            <div class="calc-line"><span>CBS e IBS</span><b><span class="is-off">só destaque</span></b></div>
+                            <div class="calc-line"><span>Total de tributos</span><b data-o="t26">—</b></div>
+                            <div class="calc-line is-liq"><span>Líquido</span><b data-o="l26">—</b></div>
+                            <div class="sim-sub" data-ibs>
+                                <div class="sim-sub-title">Destaque de teste (não cobrado)</div>
+                                <div class="calc-line"><span>Base IBS/CBS</span><b data-o="base26">—</b></div>
+                                <div class="calc-line"><span>CBS (0,9%)</span><b data-o="cbs26">—</b></div>
+                                <div class="calc-line"><span>IBS UF (0,1%)</span><b data-o="ibsuf26">—</b></div>
+                                <div class="calc-line"><span>IBS Mun. (0%)</span><b data-o="ibsmun26">—</b></div>
+                                <p>Em 2026 o IBS/CBS só é destacado: o tomador paga o valor do frete.</p>
+                            </div>
+                        </div>
+                        <div class="sim-col is-2027">
+                            <h3><small>2027</small>Como fica</h3>
+                            <div class="calc-line is-doc"><span>Valor total do documento</span><b data-o="d27">—</b></div>
+                            <div class="calc-line"><span>ICMS</span><b data-o="icms27">—</b></div>
+                            <div class="calc-line"><span>PIS/COFINS</span><b><span class="is-off">extintos</span></b></div>
+                            <div class="calc-line" data-ibs><span data-o="cbsRot">CBS (11,2%)</span><b data-o="cbs27">—</b></div>
+                            <div class="calc-line" data-ibs><span>IBS UF + Mun. (0,05% + 0,05%)</span><b data-o="ibs27">—</b></div>
+                            <div class="calc-line"><span>Total de tributos</span><b data-o="t27">—</b></div>
+                            <div class="calc-line is-liq"><span>Líquido</span><b data-o="l27">—</b></div>
+                            <div class="sim-sub" data-ibs>
+                                <div class="sim-sub-title">Composição</div>
+                                <div class="calc-line"><span>Base IBS/CBS</span><b data-o="base27">—</b></div>
+                                <div class="calc-line"><span>Valor da prestação (sem IBS/CBS)</span><b data-o="prest27">—</b></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="sim-msg" id="simMsg" aria-live="polite"></p>
+                    <div class="sim-diff" aria-live="polite">
+                        <span class="sim-diff-title">Diferença<br>2027 − 2026</span>
+                        <div>Tributos<b data-o="dt">—</b><small data-o="dpp"></small></div>
+                        <div>Líquido<b data-o="dl">—</b><small>para a transportadora</small></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sim-ex" role="group" aria-labelledby="lblEx">
+                <span class="sim-ex-label" id="lblEx">Exemplos do estudo de caso</span>
+                <button type="button" class="chip" data-ex="A" aria-pressed="false">A · ICMS embutido, + IBS/CBS</button>
+                <button type="button" class="chip" data-ex="B" aria-pressed="false">B · Gross up, + IBS/CBS</button>
+                <button type="button" class="chip" data-ex="C" aria-pressed="false">C · Preço fixo (Incluso)</button>
+            </div>
+
+            <div class="note" style="margin-top:18px">
+                <strong>Simulação aproximada para planejamento.</strong> O valor oficial é o calculado pelo Atua no CT-e. A alíquota da CBS de 2027 depende de resolução do Senado (prazo 15/12/2026) e o IBS/CBS na base do ICMS depende da regra de cada estado. Valide com a sua contabilidade.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ ESTUDO DE CASO ============ -->
+<section class="reveal" id="estudo" data-nome="Estudo de caso">
+    <div class="wrap">
+        <div class="sec-head">
+            <div class="sec-tag">Estudo de caso</div>
+            <h2>Estudo de caso: R$ 1.000 com ICMS de 12%</h2>
+            <p>Lucro Real, PIS/COFINS com o ICMS na base e CBS de 11,2% em 2027. Três formas de cobrar o mesmo frete.</p>
+        </div>
+
+        <div class="table-wrap is-stack buscavel" id="estudo-quadro" data-titulo="Estudo de caso: tributos e líquido em 2026 e 2027 nos cenários A, B e C">
+            <table class="g-table is-wide t-stack">
+                <thead><tr><th>Cenário</th><th class="num">Tributos 2026</th><th class="num">Tributos 2027</th><th class="num">Líquido 2026</th><th class="num">Líquido 2027</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td data-label="Cenário">A · Preço com ICMS embutido, + IBS/CBS, sem somar na base do ICMS<br><a class="doc-link" href="#simulador" data-carrega="A">Abrir no simulador →</a></td>
+                        <td class="num" data-label="Tributos 2026">R$ 212,50</td><td class="num" data-label="Tributos 2027"><span class="pior">R$ 219,44</span></td>
+                        <td class="num" data-label="Líquido 2026">R$ 787,50</td><td class="num" data-label="Líquido 2027"><span class="melhor">R$ 880,00</span></td>
+                    </tr>
+                    <tr>
+                        <td data-label="Cenário">B · Gross up, + IBS/CBS, sem somar na base do ICMS<br><a class="doc-link" href="#simulador" data-carrega="B">Abrir no simulador →</a></td>
+                        <td class="num" data-label="Tributos 2026">R$ 241,47</td><td class="num" data-label="Tributos 2027"><span class="pior">R$ 249,36</span></td>
+                        <td class="num" data-label="Líquido 2026">R$ 894,89</td><td class="num" data-label="Líquido 2027"><span class="melhor">R$ 1.000,00</span></td>
+                    </tr>
+                    <tr>
+                        <td data-label="Cenário">C · Preço fixo pago pelo tomador (Incluso)<br><a class="doc-link" href="#simulador" data-carrega="C">Abrir no simulador →</a></td>
+                        <td class="num" data-label="Tributos 2026">R$ 212,50</td><td class="num" data-label="Tributos 2027"><span class="melhor">R$ 209,35</span></td>
+                        <td class="num" data-label="Líquido 2026">R$ 787,50</td><td class="num" data-label="Líquido 2027"><span class="melhor">R$ 790,65</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="tbl-note">Valor do documento em 2027: A, R$ 1.099,44; B, R$ 1.249,36; C, R$ 1.000,00. Em 2026: R$ 1.000,00 em A e C e R$ 1.136,36 em B.</p>
+
+        <div class="block">
+            <h3 class="sub-title">Por que a diferença é pequena (e o que ela esconde)</h3>
+            <div class="why-grid">
+                <div class="trait buscavel" data-titulo="A base encolhe: a CBS não incide sobre o ICMS">
+                    <div class="trait-n">01</div>
+                    <h3>A base encolhe</h3>
+                    <p>A CBS não incide sobre o ICMS. A conta de 2027 parte de um valor menor que o do documento.</p>
+                </div>
+                <div class="trait buscavel" data-titulo="O crédito fica amplo: combustível, pneus, manutenção e pedágio">
+                    <div class="trait-n">02</div>
+                    <h3>O crédito fica amplo</h3>
+                    <p>Combustível, pneus, manutenção e pedágio passam a gerar crédito. No Atua: Parâmetro Geral, <a class="doc-link" href="#cfg-despesa" data-alvo="cfg-despesa">Apuração IBS/CBS Despesa</a>.</p>
+                </div>
+                <div class="trait buscavel" data-titulo="Fornecedor do Simples transfere menos crédito">
+                    <div class="trait-n">03</div>
+                    <h3>Fornecedor do Simples transfere menos crédito</h3>
+                    <p>Comprar de quem está no Simples Nacional - Padrão gera menos crédito de IBS/CBS.</p>
+                </div>
+                <div class="trait is-key buscavel" data-titulo="Split payment: o tributo é retido no pagamento e afeta o capital de giro">
+                    <div class="trait-n">04</div>
+                    <h3>Split payment</h3>
+                    <p>O tributo é retido no momento do pagamento, o que afeta o capital de giro.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="block">
+            <div class="col-year is-2027 buscavel" id="estudo-recomendacoes" data-titulo="Recomendações práticas para 2027: tabela de frete, repasse tributário, piso da ANTT, split payment">
+                <div class="col-kicker">Recomendações práticas</div>
+                <h3>O que fazer antes de 2027</h3>
+                <ul class="item-list">
+                    <li>Revise a tabela de frete trocando PIS/COFINS por CBS e compare com os <strong>pisos mínimos da ANTT</strong>.</li>
+                    <li>Inclua <strong>cláusula de repasse tributário</strong> nos contratos.</li>
+                    <li>Defina por cliente a opção <strong>+ IBS/CBS</strong> ou <strong>Incluso</strong>.</li>
+                    <li>Mapeie os custos que geram crédito.</li>
+                    <li>Simule o 1º trimestre de 2027 com o <strong>split payment</strong>.</li>
+                    <li>Acompanhe a resolução do Senado sobre a alíquota da CBS, com prazo em 15/12/2026.</li>
+                </ul>
             </div>
         </div>
     </div>
@@ -1397,7 +1843,7 @@ html:not(.js) .decisor{display:none;}
                         <div class="cfg-path">Tabela Imposto Federal (antiga “Tabela PIS/COFINS”)</div>
                         <div class="cfg-field">Alíquotas PIS, COFINS e CBS (%)</div>
                         <p>PIS/COFINS de acordo com o regime: Lucro Presumido <span class="code">0,65% / 3,00%</span>, Lucro Real <span class="code">1,65% / 7,60%</span>.</p>
-                        <p>A <strong>CBS (%)</strong> de 0,90%, com vigência a partir de 01/01/2026, já vem cadastrada pelo Atua.</p>
+                        <p>A <strong>CBS (%)</strong> de 0,90%, com vigência a partir de 01/01/2026, já vem cadastrada pelo Atua. Para 2027, informe a alíquota cheia: o sistema aplica a redução de 0,1 ponto. <a class="doc-link" href="#cfg-cbs-tabela" data-alvo="cfg-cbs-tabela">Ver detalhes →</a></p>
                     </div>
                     <div class="cfg-item buscavel" id="cfg-paga-pis" data-titulo="Paga PIS/COFINS Pedágio e Paga PIS/COFINS ICMS">
                         <div class="cfg-path">Segurança » Parâmetro » Imposto Federal » Manutenção de Parâmetro Imposto Federal</div>
@@ -1418,12 +1864,12 @@ html:not(.js) .decisor{display:none;}
                 <h3 class="panel-title">Simples Nacional: Padrão ou Regime Regular</h3>
                 <p class="panel-lede">Com a Reforma, a empresa do Simples pode recolher o IBS/CBS <strong>dentro do DAS</strong> (Simples Nacional - Padrão) ou <strong>por fora</strong> (Simples Nacional - Regime Regular). A escolha vale a partir de 01/01/2027 e muda o que sai nos documentos fiscais. É uma decisão para tomar com a contabilidade.</p>
 
-                <div class="panel-block table-wrap buscavel" id="cfg-simples-resultado" data-titulo="Simples Nacional - Padrão x Regime Regular: o que sai no documento">
-                    <table class="g-table is-wide">
+                <div class="panel-block table-wrap is-stack buscavel" id="cfg-simples-resultado" data-titulo="Simples Nacional - Padrão x Regime Regular: o que sai no documento">
+                    <table class="g-table is-wide t-stack">
                         <thead><tr><th>Enquadramento</th><th>Como recolhe o IBS/CBS</th><th>Identificação no documento</th><th>IBS/CBS no documento</th></tr></thead>
                         <tbody>
-                            <tr><td>Simples Nacional - Padrão</td><td>No DAS</td><td>Simples Nacional</td><td>Sem IBS/CBS</td></tr>
-                            <tr><td>Simples Nacional - Regime Regular</td><td>Por fora</td><td>Simples Nacional</td><td>Com IBS/CBS</td></tr>
+                            <tr><td data-label="Enquadramento">Simples Nacional - Padrão</td><td data-label="Como recolhe o IBS/CBS">No DAS</td><td data-label="Identificação no documento">Simples Nacional</td><td data-label="IBS/CBS no documento">Sem IBS/CBS</td></tr>
+                            <tr><td data-label="Enquadramento">Simples Nacional - Regime Regular</td><td data-label="Como recolhe o IBS/CBS">Por fora</td><td data-label="Identificação no documento">Simples Nacional</td><td data-label="IBS/CBS no documento">Com IBS/CBS</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1513,6 +1959,13 @@ html:not(.js) .decisor{display:none;}
                         <p>A “Transportadora Exemplo”, do Simples, optou por recolher o IBS/CBS por fora em 2027. Em janeiro de 2027 o usuário muda a Tributação Federal para Simples Nacional - Regime Regular.</p>
                         <p>Os CT-es seguintes saem identificando a empresa como Simples, com o grupo de IBS/CBS preenchido. O ICMS continua saindo zerado, porque a configuração de ICMS dela já era a do Simples.</p>
                     </div>
+                    <div class="cfg-item cfg-wide buscavel" id="cfg-simples-cadastro" data-titulo="Tributação do Simples no cadastro de clientes e fornecedores (Padrão, Regular ou MEI)">
+                        <div class="cfg-path">Cadastro da pessoa jurídica · Início » Útil » Atualização » Cadastro Optante Simples</div>
+                        <div class="cfg-field">Tributação Simples Nacional dos parceiros</div>
+                        <p>O cadastro da pessoa jurídica tem o campo <strong>Tributação Simples Nacional</strong>, com <strong>Padrão</strong>, <strong>Regular</strong> ou <strong>MEI</strong>. Ele só vale para quem é optante. Quem já era optante passou a constar como Padrão.</p>
+                        <p>A tela <strong>Atualização Cadastro Optante p/ Simples</strong> ajusta isso em lote. Ela tem custo adicional e é ativada na Atua Store.</p>
+                        <p><a class="doc-link" href="https://adm.atua.com.br/ajuda/#/5924" target="_blank" rel="noopener noreferrer">Passo a passo na Central de Ajuda ↗</a></p>
+                    </div>
                 </div>
             </div>
 
@@ -1525,7 +1978,13 @@ html:not(.js) .decisor{display:none;}
                     <div class="cfg-item cfg-wide buscavel" id="cfg-versao-cte" data-titulo="Versão do CT-e (4.00 + Ref. Trib.)">
                         <div class="cfg-path">Parâmetro Filial · cadastro do Cliente</div>
                         <div class="cfg-field">Versão do CT-e</div>
-                        <p>O IBS/CBS só vai no XML com a versão <strong>“4.00 + Ref. Trib.”</strong>, que hoje é a única opção. A versão fica no <strong>Parâmetro Filial</strong>, mas a <strong>Versão CT-e</strong> do cadastro do <strong>Cliente</strong> (tomador) prevalece.</p>
+                        <p>O IBS/CBS só vai no XML com a versão <strong>“4.00 + Ref. Trib.”</strong>, que hoje é a única opção. A versão fica no <strong>Parâmetro Filial</strong>, mas a <strong>Versão CT-e</strong> do cadastro do <strong>Cliente</strong> (tomador) prevalece. A versão 4.00 sem a reforma teve fim em 03/08/2026.</p>
+                    </div>
+                    <div class="cfg-item cfg-wide buscavel" id="cfg-opcao-ibscbs" data-titulo="Opção IBS/CBS (+ IBS/CBS ou Incluso) e ordem de prioridade">
+                        <div class="cfg-path">Ordem de Carregamento · Lote de Carregamento · Cadastro de Cliente · Parâmetro Empresa Grupo</div>
+                        <div class="cfg-field">Opção IBS/CBS: + IBS/CBS ou Incluso</div>
+                        <p>Define se o IBS/CBS é <strong>somado</strong> ao frete (+ IBS/CBS, padrão) ou <strong>extraído</strong> do valor cobrado (Incluso). Vale a primeira preenchida: Ordem de Carregamento (só na emissão automática), Lote de Carregamento, Cadastro de Cliente (pagador) e Parâmetro Empresa Grupo. Sem nenhuma, vale + IBS/CBS.</p>
+                        <p>Em 2026 a opção não muda o valor cobrado. <a class="doc-link" href="#preco">Ver como funciona o preço do frete →</a></p>
                     </div>
                 </div>
 
@@ -1535,20 +1994,22 @@ html:not(.js) .decisor{display:none;}
                     <div class="decisor" id="decisor">
                         <div class="decisor-label" id="lblDecisor">Simule: marque o que vale para o seu CT-e</div>
                         <div class="chips" role="group" aria-labelledby="lblDecisor">
+                            <button type="button" class="chip" data-regra="multa" aria-pressed="false">É um CT-e de Multa e Juros</button>
                             <button type="button" class="chip" data-regra="rumo" aria-pressed="false">Add-on Rumo ativo</button>
-                            <button type="button" class="chip" data-regra="coop" aria-pressed="false">Filial e tomador são cooperativas</button>
+                            <button type="button" class="chip" data-regra="coop" aria-pressed="false">Emitente e tomador são cooperativas</button>
                             <button type="button" class="chip" data-regra="exp" aria-pressed="false">Merc. Dest. Exportação = Sim</button>
                         </div>
                         <p class="decisor-res" id="decisorRes" aria-live="polite"></p>
                     </div>
                     <ol class="steps" id="regrasCst">
+                        <li data-regra="multa"><strong>CT-e de Multa e Juros</strong> → repete o CST e a Classificação Tributária do CT-e de origem.</li>
                         <li data-regra="rumo"><strong>Add-on Classificação Tributária Rumo.</strong> Se o add-on está ativo, vale a classificação devolvida por ele.</li>
-                        <li data-regra="coop"><strong>Cooperativa</strong> → <span class="code">CST 200</span> <span class="code">200020</span>, quando a atividade econômica da filial <strong>e</strong> a do tomador são de cooperativa.</li>
-                        <li data-regra="exp"><strong>Exportação</strong> → <span class="code">CST 410</span> com o código do campo Class. Trib. IBS/CBS Mercadoria Destinada Exportação, quando a emissão está com <strong>Merc. Dest. Exportação = Sim</strong>. Base e alíquotas ficam zeradas, porque é imune.</li>
+                        <li data-regra="coop"><strong>Cooperativa</strong> → <span class="code">CST 200</span> <span class="code">200020</span>, quando a Atividade Econômica do emitente <strong>e</strong> a do tomador contêm “COOPERATIVA”.</li>
+                        <li data-regra="exp"><strong>Exportação</strong> → <span class="code">CST 410</span> com a classificação do Parâmetro Imposto Federal (<span class="code">410004</span> ou <span class="code">410027</span>; padrão 410027), quando a emissão está com <strong>Merc. Dest. Exportação = Sim</strong>. Base e alíquotas ficam zeradas, porque é imune.</li>
                         <li data-regra="geral"><strong>Demais casos</strong> → tributação integral, <span class="code">CST 000</span> <span class="code">000001</span>.</li>
                     </ol>
                     <div class="note" style="margin-top:14px">
-                        <strong>Não existe regra de IBS/CBS por cliente, tabela de frete, operação fiscal ou CFOP.</strong> Também não há parâmetro para isenção, diferimento ou redução de alíquota. Redução só acontece quando a classificação vem da Rumo ou é ajustada à mão.
+                        <strong>No CT-e não há regra de CST/Classificação por cliente, tabela de frete, operação fiscal ou CFOP.</strong> O que existe por cliente, lote e ordem é a opção <strong>IBS/CBS</strong> (+ IBS/CBS ou Incluso) e a <strong>Versão do CT-e</strong>. Também não há parâmetro para isenção, diferimento ou redução de alíquota. Redução só acontece quando a classificação vem da Rumo ou é ajustada à mão.
                     </div>
                 </div>
 
@@ -1571,10 +2032,22 @@ html:not(.js) .decisor{display:none;}
                         <div class="cfg-field">CT-e de anulação</div>
                         <p>Repete o IBS/CBS do CT-e original.</p>
                     </div>
+                    <div class="cfg-item buscavel" id="cfg-multa-juros" data-titulo="CT-e de Multa e Juros (Emissão Automática CT-e Multa e Juros)">
+                        <div class="cfg-path">Emissão de CT-e · Parâmetro Empresa Grupo</div>
+                        <div class="cfg-field">CT-e de Multa e Juros <span class="code">novo</span></div>
+                        <p>Emitido com IBS/CBS. A emissão automática fica no Parâmetro Empresa Grupo, campo <strong>Emissão Automática CT-e Multa e Juros</strong>.</p>
+                        <p>Disponível só para quem destaca IBS/CBS e, em produção, a partir de <strong>14/12/2026</strong>. Mensagens:</p>
+                        <div class="msg-list">
+                            <div class="msg err">CT-e de Multa e Juros sem a chave de acesso do CT-e referenciado.</div>
+                            <div class="msg err">O CT-e de Multa e Juros só está disponível para a empresa que destaca IBS/CBS.</div>
+                        </div>
+                    </div>
                     <div class="cfg-item buscavel" data-titulo="CT-e de Adiantamento e CT-e de Fornecimento">
                         <div class="cfg-path">Emissão de CT-e · Extrato de Antecipação de Valor</div>
                         <div class="cfg-field">CT-e de Adiantamento / Fornecimento</div>
                         <p>Usados na antecipação de pagamento. O CT-e de Fornecimento referencia até 99 adiantamentos. O consumo fica no <strong>Extrato de Antecipação de Valor</strong>, com o IBS UF, o IBS Mun. e a CBS utilizados.</p>
+                        <p>O adiantamento é emitido em <strong>Financeiro » Antecipação de Valor</strong>, com <strong>Usar CT-e de Adiantamento</strong> em Sim. O vínculo com o CT-e de Fornecimento é automático.</p>
+                        <p><a class="doc-link" href="https://adm.atua.com.br/ajuda/#/5926" target="_blank" rel="noopener noreferrer">Passo a passo na Central de Ajuda ↗</a></p>
                     </div>
                 </div>
 
@@ -1582,21 +2055,56 @@ html:not(.js) .decisor{display:none;}
                     <h4 class="sub-title">A partir de 2027</h4>
                     <div class="cfg-list">
                         <div class="cfg-item buscavel" data-titulo="IBS/CBS no valor total do CT-e a partir de 2027">
-                            <div class="cfg-path">XML e DACTE</div>
+                            <div class="cfg-path">CTRC · fatura · títulos · DACTE</div>
                             <div class="cfg-field">IBS e CBS no valor total</div>
-                            <p>O IBS e a CBS entram como componentes no <strong>valor total</strong> do CT-e. O “Total do Serviço” impresso no DACTE sai sem eles.</p>
+                            <p>O IBS/CBS compõe o <strong>Valor Total do CTRC</strong>, a fatura e os títulos. Comissão, resultado e custo fixo continuam sobre o valor sem IBS/CBS.</p>
+                            <p>No DACTE, o “Total do Serviço” sai sem IBS/CBS e aparece o quadro <strong>VALOR TOTAL DO DOCUMENTO</strong>.</p>
                         </div>
                         <div class="cfg-item buscavel" id="cfg-somar-base" data-titulo="Somar IBS/CBS na base do ICMS">
-                            <div class="cfg-path">Alíquotas de ICMS (por UF, por atividade e por produto transportado)</div>
+                            <div class="cfg-path">Alíquota de ICMS por UF · ICMS por Produto Transportado · ICMS por Atividade</div>
                             <div class="cfg-field">Somar IBS/CBS na base</div>
-                            <p>Com vigência a partir de 01/01/2027, define se o IBS/CBS entra na base do ICMS. <strong>Em branco, soma.</strong> Gravar esse campo com vigência anterior a 01/01/2027 dá erro.</p>
+                            <p>Com vigência a partir de 01/01/2027, define se o IBS/CBS entra na base do ICMS. <strong>Em branco ou Sim, soma; Não, deixa de somar</strong> naquela UF ou regra. Não se aplica a ICMS com presunção nem à regra de ICMS de MG.</p>
+                            <div class="msg-list"><div class="msg err">O campo [Somar IBS/CBS na base] só pode ser informado com vigência a partir de 01/01/2027!</div></div>
+                            <p style="margin-top:10px"><a class="doc-link" href="#base">Entenda a base de cálculo →</a></p>
+                        </div>
+                        <div class="cfg-item buscavel" id="cfg-cbs-tabela" data-titulo="CBS (%) na Tabela Imposto Federal: alíquota cheia e redução de 0,1 ponto em 2027 e 2028">
+                            <div class="cfg-path">Tabela Imposto Federal</div>
+                            <div class="cfg-field">CBS (%) por vigência</div>
+                            <p>Informe a <strong>alíquota cheia</strong> divulgada pela União. O sistema aplica sozinho a redução de 0,1 ponto em 2027 e 2028.</p>
+                            <p>O registro sem Empresa exige a CBS a partir de 01/01/2026:</p>
+                            <div class="msg-list"><div class="msg err">Informe a alíquota de CBS: ela é obrigatória no registro sem Empresa a partir de 01/01/2026.</div></div>
                         </div>
                         <div class="cfg-item buscavel" id="cfg-simular" data-titulo="Simular Regras RT 2027 (homologação)">
                             <div class="cfg-path">Parâmetro Filial » bloco do CT-e</div>
                             <div class="cfg-field">Simular Regras RT 2027</div>
-                            <p><strong>Só em homologação.</strong> Simula as regras de 2027, com o IBS/CBS somado ao valor total e à base do ICMS. Desliga sozinho quando o ambiente passa para produção.</p>
+                            <p><strong>Só em homologação.</strong> Simula a composição do total, o IBS de 2027 e a base do ICMS, mas mantém a CBS de 0,90% e o PIS/COFINS, como exige a NT 2026.004. Desliga sozinho quando o ambiente passa para produção.</p>
                         </div>
                     </div>
+                </div>
+                <div class="panel-block">
+                    <details class="xml-box buscavel" id="cfg-xml-cte" data-titulo="Para o seu contador ou TI: o XML do CT-e (IBSCBS, gIBSCBS, vTotDFe, vTPrestLiq, gTribSN, gMultaJuros)">
+                        <summary><small>Para o seu contador ou TI</small>O XML do CT-e</summary>
+                        <div class="xml-body">
+                            <p>O CT-e entra no leiaute da reforma em produção desde 20/10/2025. Normas: NT CT-e 2025.001, NT 2026.002 (pagamento antecipado), NT 2026.004 v1.01 e NT 2026.005 (Simples Nacional).</p>
+                            <div class="table-wrap is-stack">
+                                <table class="g-table is-wide t-stack">
+                                    <thead><tr><th>Grupo / campo</th><th>O que leva</th><th>Quando</th></tr></thead>
+                                    <tbody>
+                                        <tr><td class="mono" data-label="Grupo / campo">IBSCBS</td><td data-label="O que leva">CST e cClassTrib</td><td data-label="Quando">Sempre que a empresa destaca IBS/CBS</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">gIBSCBS</td><td data-label="O que leva">vBC; gIBSUF (pIBSUF, vIBSUF); gIBSMun (pIBSMun, vIBSMun); gCBS (pCBS, vCBS); vIBS</td><td data-label="Quando">Junto com o grupo IBSCBS</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">gRed</td><td data-label="O que leva">Redução de alíquota</td><td data-label="Quando">Quando há redução</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">gTribRegular</td><td data-label="O que leva">Tributação regular</td><td data-label="Quando">Quando a classificação pede</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">gTribSN</td><td data-label="O que leva">Grupo do Simples Nacional, zerado</td><td data-label="Quando">Simples Nacional - Padrão; em produção a partir de 14/12/2026</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">vTotDFe</td><td data-label="O que leva">Valor total do documento</td><td data-label="Quando">Igual a vTPrest em 2026; vTPrest + IBS + CBS a partir de 2027</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">vTPrest e vRec</td><td data-label="O que leva">Valor da prestação e valor a receber</td><td data-label="Quando">Saem sem IBS/CBS</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">vTPrestLiq</td><td data-label="O que leva">Prestação sem ICMS</td><td data-label="Quando">Em produção a partir de 14/12/2026</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">ISUFEmit</td><td data-label="O que leva">Inscrição SUFRAMA do emitente</td><td data-label="Quando">Emitente na ZFM ou em ALC, a partir de 31/08/2026</td></tr>
+                                        <tr><td class="mono" data-label="Grupo / campo">gMultaJuros</td><td data-label="O que leva">Dados de multa e juros</td><td data-label="Quando">No CT-e de Multa e Juros</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </div>
 
@@ -1691,6 +2199,14 @@ html:not(.js) .decisor{display:none;}
                         <div class="cfg-path">Fiscal » Operação Fiscal</div>
                         <div class="cfg-field">Finalidade Crédito / Débito</div>
                         <p>É a nova finalidade de NF-e, com tipos como Multa e juros, Transferência de crédito na sucessão, Perda em estoque e Desenquadramento do Simples Nacional.</p>
+                        <p><a class="doc-link" href="https://adm.atua.com.br/ajuda/#/5928" target="_blank" rel="noopener noreferrer">Como emitir a NF-e de Crédito ou Débito ↗</a></p>
+                    </div>
+                    <div class="cfg-item buscavel" data-titulo="Referência ao documento anterior por produto (NF-e de devolução)">
+                        <div class="cfg-path">Fiscal » Operação Fiscal » Manutenção de Operação Fiscal</div>
+                        <div class="cfg-field">Exige Doc. Anterior por produto</div>
+                        <p>Na NF-e de devolução, a Reforma passou a pedir a <strong>chave de acesso</strong> e o <strong>número do item</strong> da nota anterior em cada produto. Isso é configurado no campo <strong>Exige Doc. Anterior</strong> da Operação Fiscal.</p>
+                        <p>Usando Doc. Eletrônico na emissão, o sistema copia esses dados da NF-e anterior.</p>
+                        <p><a class="doc-link" href="https://adm.atua.com.br/ajuda/#/5927" target="_blank" rel="noopener noreferrer">Passo a passo na Central de Ajuda ↗</a></p>
                     </div>
                     <div class="cfg-item buscavel" data-titulo="XML - Reforma e Simular Regras RT 2027 na NF-e">
                         <div class="cfg-path">Extrato de Nota Fiscal · Parâmetro Filial » bloco da NF-e</div>
@@ -1727,6 +2243,7 @@ html:not(.js) .decisor{display:none;}
                         <div class="cfg-field">Apuração IBS/CBS Despesa</div>
                         <p>Com <strong>Sim</strong>, o lançamento de despesas mostra os <strong>Dados de IBS/CBS</strong> por produto e no total. As integrações de abastecimento preenchem esses dados a partir do XML da NF-e de compra.</p>
                         <p>Isso dá base para controlar os créditos.</p>
+                        <p><a class="doc-link" href="https://adm.atua.com.br/ajuda/#/5925" target="_blank" rel="noopener noreferrer">Passo a passo na Central de Ajuda ↗</a></p>
                     </div>
                     <div class="cfg-item buscavel" data-titulo="Exportação Associados - Regime Específico IBS/CBS Cooperativas">
                         <div class="cfg-path">Menu “Associados - IBS/CBS Cooperativas”</div>
@@ -1836,6 +2353,76 @@ html:not(.js) .decisor{display:none;}
     </div>
 </section>
 
+<!-- ============ BASE LEGAL ============ -->
+<section class="reveal" id="legislacao" data-nome="Base legal">
+    <div class="wrap">
+        <div class="sec-head">
+            <div class="sec-tag">Base legal</div>
+            <h2>As normas por trás de cada regra</h2>
+            <p>O que cada norma estabelece e o que ela muda no CT-e.</p>
+        </div>
+
+        <div class="table-wrap is-stack buscavel" id="legislacao-tabela" data-titulo="Base legal: EC 132, LC 214, LC 227, LC 224, TCU, CGIBS, Senado, NT do CT-e, Ajuste SINIEF 27/2026 e Lei 15.485/2026">
+            <table class="g-table is-wide t-stack">
+                <thead><tr><th>Norma</th><th>O que estabelece</th><th>Impacto no CT-e</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td data-label="Norma">EC 132/2023</td>
+                        <td data-label="O que estabelece">Cria o IBS, a CBS e o Imposto Seletivo. O ADCT, nos arts. 125 a 133, define a transição de 2026 a 2033.</td>
+                        <td data-label="Impacto no CT-e">Define o cronograma: teste em 2026, CBS cobrada em 2027, troca do ICMS e do ISS de 2029 a 2032.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">LC 214/2025</td>
+                        <td data-label="O que estabelece">Tira o ICMS da base do IBS/CBS; não cumulatividade plena; IBS de 0,05% + 0,05% em 2027 e 2028; redução de 0,1 ponto da CBS em 2027 e 2028; alíquota de referência fixada pelo Senado com cálculo do TCU; redução de 60% só para o transporte coletivo de passageiros; crédito presumido na contratação de TAC ou MEI.</td>
+                        <td data-label="Impacto no CT-e">A base do IBS/CBS desconta o ICMS. <strong>Frete de carga paga a alíquota cheia.</strong> O crédito presumido de TAC/MEI tem evento próprio no CT-e, que o Atua ainda não trata.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">LC 227/2026</td>
+                        <td data-label="O que estabelece">Institui o Comitê Gestor do IBS e altera a LC 214/2025.</td>
+                        <td data-label="Impacto no CT-e">Confira sempre o texto atualizado da LC 214/2025.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">LC 224/2025</td>
+                        <td data-label="O que estabelece">Reduz benefícios fiscais federais e define critérios para concedê-los.</td>
+                        <td data-label="Impacto no CT-e">Sem mudança direta no CT-e.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">Decisão do TCU de 28/10/2026</td>
+                        <td data-label="O que estabelece">Calcula a alíquota de referência da CBS de 2027 em 11,3468%, arredondada para 11,3%.</td>
+                        <td data-label="Impacto no CT-e">Com a redução de 0,1 ponto, a CBS efetiva seria de 11,2%.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">Resolução CGIBS 14/2026</td>
+                        <td data-label="O que estabelece">Referência estimada para projeção: IBS 18,70 p.p. + CBS 9,21 p.p. = 27,91%.</td>
+                        <td data-label="Impacto no CT-e">Não é alíquota cobrada. Em 2027 o IBS do CT-e é de 0,05% + 0,05%.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">Resolução do Senado</td>
+                        <td data-label="O que estabelece">Fixa a alíquota de referência da CBS de 2027. Prazo: 15/12/2026. <strong>Pendente.</strong></td>
+                        <td data-label="Impacto no CT-e">Define a CBS (%) a informar na Tabela Imposto Federal.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">NT CT-e 2025.001 e 2026.004 v1.01</td>
+                        <td data-label="O que estabelece">Leiaute do CT-e com o grupo de IBS/CBS e as regras de composição do total.</td>
+                        <td data-label="Impacto no CT-e">Novas tags no XML. <a class="doc-link" href="#cfg-xml-cte" data-alvo="cfg-xml-cte">Ver o XML do CT-e →</a></td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">Ajuste SINIEF 27/2026</td>
+                        <td data-label="O que estabelece">Torna obrigatório o evento de insucesso na entrega a partir de 01/01/2027.</td>
+                        <td data-label="Impacto no CT-e">O transportador passa a registrar o evento de insucesso na entrega do CT-e.</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Norma">Lei 15.485/2026</td>
+                        <td data-label="O que estabelece">Torna vinculativos os pisos mínimos de frete e exige o registro prévio no CIOT.</td>
+                        <td data-label="Impacto no CT-e">Ao revisar a tabela de frete para 2027, compare com o piso da ANTT.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="tbl-note">Referências conforme estudo interno de novembro/2026; confira o texto oficial.</p>
+    </div>
+</section>
+
 <!-- ============ FAQ ============ -->
 <section class="reveal" id="faq" data-nome="Perguntas frequentes">
     <div class="wrap">
@@ -1930,7 +2517,7 @@ html:not(.js) .decisor{display:none;}
             </div>
 
             <div class="faq-item">
-                <button type="button" class="faq-q">Estou no Regime Regular e o CT-e saiu como Simples Nacional, e não como Regime Normal. Está certo?</button>
+                <button type="button" class="faq-q">Estou no Simples Nacional - Regime Regular e o CT-e saiu identificando a empresa como Simples Nacional. Está certo?</button>
                 <div class="faq-a"><div class="faq-content">
                     Sim. A empresa continua sendo do Simples. A diferença do Regime Regular é que o IBS/CBS passa a ser informado no documento.
                 </div></div>
@@ -1946,7 +2533,7 @@ html:not(.js) .decisor{display:none;}
             <div class="faq-item">
                 <button type="button" class="faq-q">O valor do frete vai mudar?</button>
                 <div class="faq-a"><div class="faq-content">
-                    Em 2026, não. Em 2027 o IBS/CBS passa a ser somado ao total do CT-e. Revise as tabelas de frete e os contratos com os clientes.
+                    Em 2026, não. Em 2027, com a opção <strong>+ IBS/CBS</strong> (padrão), o IBS/CBS passa a ser somado ao total do CT-e; com <strong>Incluso</strong>, o valor cobrado não muda e o imposto sai de dentro dele. Revise as tabelas de frete e os contratos com os clientes, e compare os dois casos no <a href="#simulador">simulador</a>.
                 </div></div>
             </div>
 
@@ -1960,7 +2547,7 @@ html:not(.js) .decisor{display:none;}
             <div class="faq-item">
                 <button type="button" class="faq-q">O IBS/CBS que pago nas compras vira crédito?</button>
                 <div class="faq-a"><div class="faq-content">
-                    Sim. Como o IBS/CBS não é cumulativo, o imposto pago em combustível, peças e serviços vira crédito. Com o parâmetro <strong>Apuração IBS/CBS Despesa</strong> em Sim, o lançamento de despesas mostra os dados de IBS/CBS por produto e no total, e as integrações de abastecimento preenchem esses dados a partir do XML da NF-e de compra.
+                    Sim. Como o IBS/CBS não é cumulativo, o imposto pago em combustível, peças e serviços vira crédito. Com o parâmetro <strong>Apuração IBS/CBS Despesa</strong> em Sim, o lançamento de despesas mostra os dados de IBS/CBS por produto e no total, e as integrações de abastecimento preenchem esses dados a partir do XML da NF-e de compra. <a class="doc-link" href="https://adm.atua.com.br/ajuda/#/5925" target="_blank" rel="noopener noreferrer">Veja o passo a passo na Central de Ajuda ↗</a>
                 </div></div>
             </div>
 
@@ -1981,7 +2568,7 @@ html:not(.js) .decisor{display:none;}
             <div class="faq-item">
                 <button type="button" class="faq-q">Posso testar as regras de 2027 antes de 01/01/2027?</button>
                 <div class="faq-a"><div class="faq-content">
-                    Sim, em homologação. O parâmetro <strong>Simular Regras RT 2027</strong>, no Parâmetro Filial, simula o IBS/CBS somado ao valor total e à base do ICMS. Ele desliga sozinho quando o ambiente passa para produção.
+                    Sim, em homologação. O parâmetro <strong>Simular Regras RT 2027</strong>, no Parâmetro Filial, simula a composição do total, o IBS de 2027 e a base do ICMS, mas mantém a CBS de 0,90% e o PIS/COFINS, como exige a NT 2026.004. Ele desliga sozinho quando o ambiente passa para produção. Para ver os valores com a CBS de 2027, use o <a href="#simulador">simulador desta página</a>.
                 </div></div>
             </div>
 
@@ -1989,6 +2576,104 @@ html:not(.js) .decisor{display:none;}
                 <button type="button" class="faq-q">Um cliente pediu um XML com as tags da reforma. Como envio?</button>
                 <div class="faq-a"><div class="faq-content">
                     Use o link <strong>XML - Reforma</strong> do extrato do CTRC ou da Nota Fiscal. O arquivo não tem valor fiscal. O link só aparece em documento autorizado que ainda não tem IBS/CBS gravado, e para o usuário que pode alterar o Parâmetro Filial.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Qual a diferença entre “+ IBS/CBS” e “Incluso”?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Com <strong>+ IBS/CBS</strong> (padrão), o IBS e a CBS são somados ao valor do frete: o tomador paga frete + IBS + CBS. Com <strong>Incluso</strong>, o valor cobrado não muda: o IBS e a CBS são extraídos de dentro dele, e o transportador absorve o imposto. Em 2026 a opção não muda o valor cobrado; a diferença começa em 01/01/2027. <a href="#preco">Veja como funciona o preço do frete</a>.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Onde configuro se o IBS/CBS é somado ao frete para um cliente específico?</button>
+                <div class="faq-a"><div class="faq-content">
+                    No <strong>Cadastro de Cliente</strong>, campo <strong>IBS/CBS</strong>. Vale para todos os CT-e em que ele é o pagador, a menos que o Lote ou a Ordem de Carregamento digam outra coisa.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Apareceu “IBS/CBS Incluso não disponível para este CT-e”. O que faço?</button>
+                <div class="faq-a"><div class="faq-content">
+                    O Incluso só funciona quando o ICMS do CT-e leva o IBS/CBS na base. A mensagem diz de onde veio o Incluso (Ordem, Lote, Cliente ou Parâmetro): troque para <strong>+ IBS/CBS</strong> nesse ponto.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Apareceu “Preencha o campo IBS/CBS!”. O que faço?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Preencha a opção <strong>IBS/CBS</strong> (+ IBS/CBS ou Incluso) na emissão, no complemento, na cobrança de diária, no CTRC ou no <strong>Parâmetro Empresa Grupo</strong>.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">O IBS/CBS entra na base do ICMS em 2027?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Por padrão, sim, a partir de 01/01/2027. Para não somar numa UF, informe <strong>Não</strong> em <strong>Somar IBS/CBS na base</strong> na alíquota de ICMS, com vigência a partir de 01/01/2027. O tema não está pacificado: defina com a contabilidade. <a href="#base">Entenda a base de cálculo</a>.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Qual alíquota de CBS vale em 2027?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Provisoriamente, a referência de 11,3% calculada pelo TCU menos 0,1 ponto, ou seja, <strong>11,2%</strong>. A definitiva sai por resolução do Senado até 15/12/2026.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">PIS e COFINS acabam em 2027?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Sim. São extintos e substituídos pela CBS. O ICMS e o ISS continuam até 2028 e começam a cair em 2029.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Transporte de carga tem a redução de 60%?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Não. Essa redução é do transporte coletivo de passageiros. O frete de carga paga a alíquota cheia.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Contrato TAC ou MEI. Tenho crédito presumido?</button>
+                <div class="faq-a"><div class="faq-content">
+                    A lei prevê, com evento próprio no CT-e. <strong>O Atua ainda não trata esse crédito.</strong> Confira o tratamento com a contabilidade.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">O que muda em 14/12/2026?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Passam a valer em produção: o valor líquido da prestação no XML, o Valor Total do Documento para quem não destaca IBS/CBS, o grupo do Simples Nacional com valores zerados no XML e o CT-e de Multa e Juros.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">O que é o CT-e de Multa e Juros?</button>
+                <div class="faq-a"><div class="faq-content">
+                    É um CT-e novo, emitido com IBS/CBS, que repete a classificação do CT-e de origem. A emissão automática fica no Parâmetro Empresa Grupo, campo <strong>Emissão Automática CT-e Multa e Juros</strong>. Está disponível só para quem destaca IBS/CBS e, em produção, a partir de 14/12/2026. <a href="#cfg-multa-juros" data-alvo="cfg-multa-juros">Ver no guia</a>.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">Em 2027 a fatura e os títulos mudam de valor?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Com <strong>+ IBS/CBS</strong>, sim: passam a incluir o IBS/CBS. Comissão e resultado continuam sobre o valor sem IBS/CBS.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">O Imposto Seletivo aparece no CT-e?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Não. O frete não é tributado pelo Imposto Seletivo.
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button type="button" class="faq-q">O IBS muda por estado ou município em 2027?</button>
+                <div class="faq-a"><div class="faq-content">
+                    Não. Em 2027 é 0,05% estadual + 0,05% municipal em todo o país.
                 </div></div>
             </div>
         </div>
@@ -2024,8 +2709,13 @@ html:not(.js) .decisor{display:none;}
                     <li><a href="#reforma">A reforma</a></li>
                     <li><a href="#cronograma">Cronograma</a></li>
                     <li><a href="#muda">O que muda</a></li>
+                    <li><a href="#preco">Preço do frete em 2027</a></li>
+                    <li><a href="#base">Base do ICMS e do IBS/CBS</a></li>
+                    <li><a href="#simulador">Simulador 2026 x 2027</a></li>
+                    <li><a href="#estudo">Estudo de caso</a></li>
                     <li><a href="#plano">Plano de ação</a></li>
                     <li><a href="#config">Configurações no Atua</a></li>
+                    <li><a href="#legislacao">Base legal</a></li>
                     <li><a href="#faq">Perguntas frequentes</a></li>
                 </ul>
             </div>
@@ -2033,6 +2723,8 @@ html:not(.js) .decisor{display:none;}
                 <h4>Legislação e documentação</h4>
                 <ul>
                     <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm" target="_blank" rel="noopener noreferrer">LC nº 214/2025 ↗</a></li>
+                    <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm" target="_blank" rel="noopener noreferrer">LC nº 227/2026 ↗</a></li>
+                    <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp224.htm" target="_blank" rel="noopener noreferrer">LC nº 224/2025 ↗</a></li>
                     <li><a href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm" target="_blank" rel="noopener noreferrer">EC nº 132/2023 ↗</a></li>
                     <li><a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo" target="_blank" rel="noopener noreferrer">Reforma do Consumo — Receita Federal ↗</a></li>
                     <li><a href="https://adm.atua.com.br/ajuda/#/5786" target="_blank" rel="noopener noreferrer">Central de Ajuda Atua — Add-on Rumo ↗</a></li>
@@ -2040,7 +2732,7 @@ html:not(.js) .decisor{display:none;}
             </div>
         </div>
         <div class="footer-bottom">
-            <span>Reforma Tributária no Atua — atualizado em 12/11/2026</span>
+            <span>Reforma Tributária no Atua — atualizado em 30/11/2026</span>
             <span>Desenvolvido por <b>NSTECH</b></span>
         </div>
     </div>
@@ -2108,7 +2800,27 @@ html:not(.js) .decisor{display:none;}
         'prazo': ['vigencia','cronograma'],
         'data': ['vigencia'],
         'bloqueio': ['bloqueadas','bloqueia','erro'],
-        'erro': ['bloqueia','mensagem']
+        'erro': ['bloqueia','mensagem'],
+        'incluso': ['extraido','extraidos'],
+        'multa': ['multa e juros'],
+        'juros': ['multa e juros'],
+        'simulador': ['simulacao','2026 x 2027'],
+        'split': ['split payment'],
+        'tcu': ['11,3','referencia'],
+        'senado': ['resolucao do senado','15/12/2026'],
+        'piso': ['pisos minimos','antt'],
+        'antt': ['piso','pisos minimos'],
+        'fatura': ['titulos'],
+        'legislacao': ['base legal','norma'],
+        'lei': ['lc 214','base legal'],
+        'insucesso': ['insucesso na entrega']
+    };
+    /* Frases que valem inteiras (os chips com mais de uma palavra) */
+    const FRASES = {
+        '+ ibs/cbs': ['+ ibs/cbs','somado ao frete','somados ao valor'],
+        'base do icms': ['base do icms','somar ibs/cbs na base'],
+        'multa e juros': ['multa e juros'],
+        'simulador 2027': ['simulador','2026 x 2027']
     };
 
     /* ---------- Acordeão FAQ ---------- */
@@ -2176,6 +2888,8 @@ html:not(.js) .decisor{display:none;}
 
     /* Leva até um trecho do guia, abrindo a aba se for preciso */
     function irPara(el){
+        const recolhido = el.closest('details');
+        if(recolhido) recolhido.open = true;
         const painel = el.closest('.tabpanel');
         if(painel && painel.hidden){
             ativarAba(document.getElementById(painel.getAttribute('aria-labelledby')), false);
@@ -2269,13 +2983,16 @@ html:not(.js) .decisor{display:none;}
         const termo = searchInput.value.trim();
         if(!termo){ limparBusca(); return; }
 
-        const palavras = termo.split(/\s+/).filter(Boolean);
-        const grupos = palavras.map(p => {
+        const frase = FRASES[normalize(termo).replace(/\s+/g, ' ')];
+        /* Sinais soltos ("+", "-") não contam como palavra */
+        const palavras = termo.split(/\s+/).filter(p => /[\p{L}\p{N}]/u.test(p));
+        const grupos = frase ? [frase.map(normalize)] : palavras.map(p => {
             const np = normalize(p);
             const set = new Set([np]);
             (SINONIMOS[np] || []).forEach(s => set.add(normalize(s)));
             return Array.from(set).filter(Boolean);
         });
+        if(!grupos.length){ limparBusca(); return; }
         /* Termos curtos (ISS, MEI, DAS, IS...) só valem como palavra inteira, para "iss" não casar com "emissão" */
         const contem = (t, v) => v.length > 3
             ? t.includes(v)
@@ -2356,17 +3073,48 @@ html:not(.js) .decisor{display:none;}
     /* ---------- Cronograma: destaca o período atual e conta os dias para 2027 ---------- */
     const hoje = new Date();
     const ano = hoje.getFullYear();
+    /* Só a etapa atual leva "Estamos aqui"; a seguinte é "Próxima" e as demais, "Futuro" */
+    let proximaEtapa = false;
     document.querySelectorAll('#timeline .tl-item').forEach(li => {
         const de = +li.dataset.de, ate = +li.dataset.ate;
-        if(ano >= de && ano <= ate) li.classList.add('is-now');
-        else if(ano > ate) li.classList.add('is-past');
+        const selo = li.querySelector('.tl-now');
+        li.classList.remove('is-now', 'is-next', 'is-past');
+        if(ano >= de && ano <= ate){ li.classList.add('is-now'); selo.textContent = 'Estamos aqui'; }
+        else if(ano > ate){ li.classList.add('is-past'); selo.textContent = 'Concluída'; }
+        else if(!proximaEtapa){ proximaEtapa = true; li.classList.add('is-next'); selo.textContent = 'Próxima'; }
+        else selo.textContent = 'Futuro';
     });
-    const inicio2027 = new Date(2027, 0, 1);
+
+    /* Contador para 01/01/2027, calculado no navegador */
     const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-    const dias = Math.round((inicio2027 - inicioHoje) / 86400000);
+    const dias = Math.round((new Date(2027, 0, 1) - inicioHoje) / 86400000);
+    const diasValor = document.getElementById('diasPara2027');
+    const diasRotulo = document.getElementById('diasPara2027Rot');
     if(dias > 0){
-        document.getElementById('diasPara2027').textContent = dias;
-        document.getElementById('factContagem').hidden = false;
+        diasValor.textContent = dias;
+        diasRotulo.textContent = dias === 1 ? 'dia para 01/01/2027' : 'dias para 01/01/2027';
+    } else {
+        diasValor.textContent = 'Já em vigor';
+        diasRotulo.textContent = 'regras de 2027, desde 01/01/2027';
+    }
+
+    /* "Datas que o Atua usa": destaca a próxima data e conta os dias que faltam */
+    let proximaData = null;
+    document.querySelectorAll('#datasAtua .date-row').forEach(row => {
+        row.classList.remove('is-next');
+        const selo = row.querySelector('.date-badge');
+        if(selo) selo.remove();
+        const p = row.querySelector('time').getAttribute('datetime').split('-').map(Number);
+        const quando = new Date(p[0], p[1] - 1, p[2]);
+        if(!proximaData && quando >= inicioHoje) proximaData = {row: row, quando: quando};
+    });
+    if(proximaData){
+        const falta = Math.round((proximaData.quando - inicioHoje) / 86400000);
+        const selo = document.createElement('span');
+        selo.className = 'date-badge';
+        selo.textContent = falta === 0 ? 'Próxima · hoje' : 'Próxima · ' + (falta === 1 ? 'falta 1 dia' : 'faltam ' + falta + ' dias');
+        proximaData.row.classList.add('is-next');
+        proximaData.row.querySelector('.date-when').appendChild(selo);
     }
 
     /* ---------- Régua da transição no topo ---------- */
@@ -2412,8 +3160,7 @@ html:not(.js) .decisor{display:none;}
         searchInput.focus();
     });
 
-    /* ---------- Calculadora de conferência do IBS/CBS (regras de 2026) ---------- */
-    const calcForm = document.getElementById('calcForm');
+    /* ---------- Formatação de valores ---------- */
     const brl = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
     const num2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
     const arred = v => Math.round((v + Number.EPSILON) * 100) / 100;
@@ -2428,47 +3175,177 @@ html:not(.js) .decisor{display:none;}
         return Number.isFinite(n) ? n : NaN;
     }
 
-    function calcular(){
-        const v = {};
-        Array.from(calcForm.elements).forEach(campo => { if(campo.name) v[campo.name] = lerValor(campo.value); });
-        const saida = {oBase:'—', oCbs:'—', oIbsUf:'—', oIbsMun:'—', oTotal:'—'};
-        let erro = '';
+    /* ---------- Simulador: o mesmo CT-e em 2026 e em 2027 ---------- */
+    /* Teste de aceitação (R$ 1.000, ICMS 12%, Lucro Real, PIS/COFINS com ICMS na base, CBS 11,2%):
+       A → 2026 tributos 212,50 / líquido 787,50; 2027 documento 1.099,44 / tributos 219,44 / líquido 880,00
+       B → 2026 documento 1.136,36 / tributos 241,47; 2027 documento 1.249,36 / tributos 249,36 / líquido 1.000,00
+       C → 2027 documento 1.000,00 / base 790,66 / CBS 88,55 / tributos 209,35 / líquido 790,65 */
+    const PIS_COFINS = {real:[0.0165, 0.076], presumido:[0.0065, 0.03], simples:[0, 0]};
+    const CBS_26 = 0.009, IBS_UF_26 = 0.001;
+    const IBS_UF_27 = 0.0005, IBS_MUN_27 = 0.0005, REDUCAO_CBS = 0.1;
+    const pctFmt = new Intl.NumberFormat('pt-BR', {maximumFractionDigits:4});
+    const simForm = document.getElementById('simForm');
+    const simSaida = {};
+    document.querySelectorAll('#sim [data-o]').forEach(el => { simSaida[el.dataset.o] = el; });
+    const simMsg = document.getElementById('simMsg');
+    const exBtns = Array.from(document.querySelectorAll('#sim [data-ex]'));
+    const marcado = nome => { const el = simForm.querySelector('input[name="' + nome + '"]:checked'); return el ? el.value : ''; };
+    const marcar = (nome, valor) => { const el = simForm.querySelector('input[name="' + nome + '"][value="' + valor + '"]'); if(el) el.checked = true; };
+    const sinal = (v, fmt) => (v > 0.004 ? '+' : v < -0.004 ? '−' : '') + fmt(Math.abs(v));
 
-        if(Object.values(v).some(n => Number.isNaN(n) || n < 0)){
-            erro = 'Confira os valores digitados: use apenas números, como 1.250,00.';
-        } else if(!v.frete){
-            erro = 'Informe o valor total do frete.';
-        } else {
-            const base = arred(v.frete - v.icms - v.difal - v.fcp - v.pis - v.cofins - v.iss);
-            if(base < 0){
-                erro = 'Os tributos somam mais que o valor do frete. Confira os valores.';
-            } else {
-                saida.oBase = brl.format(base);
-                saida.oCbs = brl.format(arred(base * 0.009));
-                saida.oIbsUf = brl.format(arred(base * 0.001));
-                saida.oIbsMun = brl.format(0);
-                saida.oTotal = brl.format(v.frete);
-            }
+    function simular(){
+        const V = lerValor(simForm.frete.value);
+        const aliq = lerValor(simForm.icms.value);
+        const ref = lerValor(simForm.cbs.value);
+        const difal = lerValor(simForm.difal.value), fcp = lerValor(simForm.fcp.value), iss = lerValor(simForm.iss.value);
+        const regime = simForm.regime.value;
+        const simples = regime === 'simples';
+        const embutido = marcado('icmsModo') === 'embutido';
+
+        /* Incluso só existe com o ICMS levando o IBS/CBS na base: força "Sim" */
+        const incluso = !simples && marcado('opcao') === 'incluso';
+        if(incluso) marcar('somar', 'sim');
+        simForm.querySelectorAll('input[name="somar"]').forEach(i => { i.disabled = incluso || simples; });
+        simForm.querySelectorAll('input[name="opcao"], input[name="pisBase"]').forEach(i => { i.disabled = simples; });
+        document.getElementById('sSomarAviso').hidden = !incluso;
+        const somar = marcado('somar') === 'sim';
+
+        const refOk = Number.isFinite(ref) && ref >= REDUCAO_CBS;
+        document.getElementById('sCbsEf').innerHTML = 'CBS efetiva = referência − 0,1 p.p. = <strong>' +
+            (refOk ? pctFmt.format(arred(ref - REDUCAO_CBS)) + '%' : '—') + '</strong>';
+        document.querySelectorAll('#sim [data-ibs]').forEach(el => { el.hidden = simples; });
+        document.getElementById('sRegimeAj').textContent = {
+            real: 'PIS 1,65% + COFINS 7,60% = 9,25%',
+            presumido: 'PIS 0,65% + COFINS 3,00% = 3,65%',
+            simples: 'PIS/COFINS e IBS/CBS recolhidos no DAS'
+        }[regime];
+
+        let erro = '';
+        if([V, aliq, ref, difal, fcp, iss].some(n => Number.isNaN(n) || n < 0)) erro = 'Confira os valores digitados: use apenas números, como 1.250,00.';
+        else if(!V) erro = 'Informe o valor do frete.';
+        else if(aliq >= 100) erro = 'A alíquota de ICMS precisa ser menor que 100%.';
+        else if(!refOk) erro = 'A referência da CBS precisa ser de pelo menos 0,1%.';
+        if(erro){
+            Object.keys(simSaida).forEach(k => { if(k !== 'cbsRot') simSaida[k].textContent = '—'; });
+            simSaida.dt.className = simSaida.dl.className = '';
+            simMsg.textContent = erro;
+            return;
         }
-        Object.keys(saida).forEach(id => { document.getElementById(id).textContent = saida[id]; });
-        const msg = document.getElementById('calcMsg');
-        msg.textContent = erro || 'Em 2026 o IBS e a CBS são só destacados: o total cobrado do tomador não muda.';
-        msg.classList.toggle('err', !!erro);
+
+        const a = aliq / 100;
+        const c = (ref - REDUCAO_CBS) / 100;
+        const pc = PIS_COFINS[regime];
+        const s = embutido ? V * (1 - a) : V;          /* serviço líquido de ICMS e de IBS/CBS */
+
+        /* 2026 */
+        const icms26 = arred(s * a / (1 - a));
+        const d26 = arred(s + icms26);
+        const basePis = marcado('pisBase') === 'com' ? d26 : d26 - icms26;
+        const pis26 = arred(basePis * pc[0]) + arred(basePis * pc[1]);
+        const t26 = arred(icms26 + pis26);
+        const l26 = arred(d26 - t26);
+        const base26 = Math.max(0, arred(d26 - icms26 - pis26 - difal - fcp - iss));
+
+        /* 2027: PIS/COFINS extintos */
+        let d27, icms27, base27 = 0, cbs27 = 0, uf27 = 0, mun27 = 0;
+        if(incluso){
+            d27 = arred(embutido ? V : s / (1 - a));
+            icms27 = arred(d27 * a);
+            base27 = Math.max(0, arred((d27 - icms27 - difal - fcp - iss) / (1 + c + IBS_UF_27 + IBS_MUN_27)));
+        } else if(!simples){
+            base27 = Math.max(0, arred(s - difal - fcp - iss));
+        }
+        if(!simples){
+            cbs27 = arred(base27 * c);
+            uf27 = arred(base27 * IBS_UF_27);
+            mun27 = arred(base27 * IBS_MUN_27);
+        }
+        const ibsCbs27 = arred(cbs27 + uf27 + mun27);
+        if(!incluso){
+            icms27 = arred((somar ? s + ibsCbs27 : s) * a / (1 - a));
+            d27 = arred(s + icms27 + ibsCbs27);
+        }
+        const t27 = arred(icms27 + ibsCbs27);
+        const l27 = arred(d27 - t27);
+
+        const f = n => brl.format(n);
+        const valores = {
+            d26: f(d26), icms26: f(icms26), pis26: simples ? 'no DAS' : f(pis26), t26: f(t26), l26: f(l26),
+            base26: f(base26), cbs26: f(arred(base26 * CBS_26)), ibsuf26: f(arred(base26 * IBS_UF_26)), ibsmun26: f(0),
+            d27: f(d27), icms27: f(icms27), cbs27: f(cbs27), ibs27: f(uf27) + ' + ' + num2.format(mun27),
+            t27: f(t27), l27: f(l27), base27: f(base27), prest27: f(arred(d27 - ibsCbs27)),
+            cbsRot: 'CBS (' + pctFmt.format(arred(ref - REDUCAO_CBS)) + '%)'
+        };
+        Object.keys(valores).forEach(k => { simSaida[k].textContent = valores[k]; });
+
+        const dt = arred(t27 - t26), dl = arred(l27 - l26);
+        simSaida.dt.textContent = sinal(dt, f);
+        simSaida.dt.className = dt > 0.004 ? 'is-pior' : dt < -0.004 ? 'is-melhor' : '';
+        simSaida.dpp.textContent = sinal(dt / d26 * 100, n => num2.format(n)) + ' p.p. sobre o documento de 2026';
+        simSaida.dl.textContent = sinal(dl, f);
+        simSaida.dl.className = dl > 0.004 ? 'is-melhor' : dl < -0.004 ? 'is-pior' : '';
+
+        simMsg.textContent = simples
+            ? 'O Simples Nacional - Padrão não destaca IBS/CBS, nem em 2026 nem em 2027. O PIS/COFINS e o IBS/CBS ficam dentro do DAS e não entram nesta conta.'
+            : '';
     }
-    calcForm.addEventListener('input', calcular);
-    calcForm.addEventListener('submit', e => e.preventDefault());
-    calcForm.addEventListener('focusout', e => {
+
+    let simPorExemplo = false;
+    const EXEMPLOS = {
+        A: {icmsModo:'embutido', opcao:'mais', somar:'nao'},
+        B: {icmsModo:'grossup', opcao:'mais', somar:'nao'},
+        C: {icmsModo:'embutido', opcao:'incluso', somar:'sim'}
+    };
+    function carregarExemplo(k){
+        const e = EXEMPLOS[k];
+        if(!e) return;
+        simForm.frete.value = '1.000,00';
+        simForm.icms.value = '12';
+        simForm.cbs.value = '11,3';
+        simForm.difal.value = simForm.fcp.value = simForm.iss.value = '';
+        simForm.regime.value = 'real';
+        marcar('pisBase', 'com');
+        marcar('icmsModo', e.icmsModo);
+        marcar('opcao', e.opcao);
+        marcar('somar', e.somar);
+        exBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.ex === k ? 'true' : 'false'));
+        simPorExemplo = true;
+        simular();
+        simPorExemplo = false;
+    }
+    const aoMudar = () => {
+        if(!simPorExemplo) exBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
+        simular();
+    };
+    simForm.addEventListener('input', aoMudar);
+    simForm.addEventListener('change', aoMudar);
+    simForm.addEventListener('submit', e => e.preventDefault());
+    simForm.addEventListener('focusout', e => {
         const campo = e.target;
-        if(!campo.name || !campo.value.trim()) return;
+        if(campo.tagName !== 'INPUT' || campo.type !== 'text' || !campo.value.trim()) return;
         const n = lerValor(campo.value);
-        if(Number.isFinite(n) && n >= 0) campo.value = num2.format(n);
+        if(!Number.isFinite(n) || n < 0) return;
+        campo.value = campo.closest('.pct') ? pctFmt.format(n) : num2.format(n);
     });
-    calcular();
+    exBtns.forEach(b => b.addEventListener('click', () => carregarExemplo(b.dataset.ex)));
+    /* Links "Abrir no simulador" do estudo de caso */
+    document.addEventListener('click', e => {
+        const link = e.target.closest('a[data-carrega]');
+        if(!link) return;
+        e.preventDefault();
+        carregarExemplo(link.dataset.carrega);
+        const sim = document.getElementById('sim');
+        const secao = sim.closest('.reveal');
+        if(secao) secao.classList.add('is-visible');
+        sim.scrollIntoView({behavior:suave, block:'start'});
+    });
+    simular();
 
     /* ---------- Simulador: qual regra de CST o CT-e vai usar ---------- */
     const regraBtns = Array.from(document.querySelectorAll('#decisor .chip'));
     const regraItens = Array.from(document.querySelectorAll('#regrasCst li'));
     const RESULTADO_CST = {
+        multa: 'O CT-e de Multa e Juros <strong>repete o CST e a Classificação Tributária do CT-e de origem</strong>, antes de qualquer outra regra.',
         rumo: '<strong>Vale a classificação devolvida pela Rumo</strong>, acima de todos os parâmetros do sistema. Se a consulta ficar sem retorno, o sistema classifica pelos parâmetros e avisa em vermelho na área IBS / CBS.',
         coop: 'O CT-e sai com <strong>CST 200</strong> e Classificação Tributária <strong>200020</strong>.',
         exp: 'O CT-e sai com <strong>CST 410</strong> e o código do parâmetro (410004 ou 410027). Base e alíquotas ficam zeradas, porque a operação é imune.',
@@ -2477,7 +3354,7 @@ html:not(.js) .decisor{display:none;}
     function simularCst(){
         const on = {};
         regraBtns.forEach(b => { on[b.dataset.regra] = b.getAttribute('aria-pressed') === 'true'; });
-        const regra = on.rumo ? 'rumo' : on.coop ? 'coop' : on.exp ? 'exp' : 'geral';
+        const regra = on.multa ? 'multa' : on.rumo ? 'rumo' : on.coop ? 'coop' : on.exp ? 'exp' : 'geral';
         regraItens.forEach(li => li.classList.toggle('is-hit', li.dataset.regra === regra));
         document.getElementById('decisorRes').innerHTML = RESULTADO_CST[regra];
     }
@@ -2512,7 +3389,7 @@ html:not(.js) .decisor{display:none;}
             texto: c => 'Ative no Atua Store, pelo Portal do Cliente, e configure a API Key em cada empresa do grupo. Cada consulta pode ser cobrada.'},
         {id:'conferir-cte', fase:'agora', alvo:'cfg-onde-ver', quando: c => c.cte && !c.simples,
             titulo: c => 'Emitir um CT-e e conferir o IBS/CBS destacado',
-            texto: c => 'Veja o resumo IBS / CBS na tela de emissão, logo abaixo do ICMS, e no Extrato do CTRC. A calculadora desta página ajuda a conferir a base.'},
+            texto: c => 'Veja o resumo IBS / CBS na tela de emissão, logo abaixo do ICMS, e no Extrato do CTRC. O simulador desta página mostra a base e o destaque de 2026.'},
         {id:'servico', fase:'agora', alvo:'cfg-servico', quando: c => c.nfse,
             titulo: c => 'Preencher o bloco IBS / CBS de cada Serviço Prestado',
             texto: c => c.simples
@@ -2549,15 +3426,18 @@ html:not(.js) .decisor{display:none;}
         {id:'rr-servico', fase:'2027', alvo:'cfg-simples-nfse', quando: c => c.rr && c.nfse,
             titulo: c => 'Completar o bloco IBS / CBS de cada Serviço Prestado',
             texto: c => 'Na E-Notas, Código NBS, Classificação Tributária e Código Indicador da Operação passam a ser exigidos também para o Regime Regular.'},
-        {id:'tabelas', fase:'2027', alvo:'muda-2027', quando: c => !c.simples || c.rr,
-            titulo: c => 'Revisar as tabelas de frete e os contratos com os clientes',
-            texto: c => 'O IBS/CBS passa a ser somado ao frete: mudam o total cobrado, a fatura, os títulos a receber, a base de comissão e o resultado.'},
-        {id:'somar-base', fase:'2027', alvo:'cfg-somar-base', quando: c => c.cte && !c.simples,
-            titulo: c => 'Conferir o campo Somar IBS/CBS na base nas alíquotas de ICMS',
-            texto: c => 'Vale a partir de 01/01/2027 e define se o IBS/CBS entra na base do ICMS. Em branco, soma.'},
+        {id:'opcao-ibscbs', fase:'2027', alvo:'preco-onde', quando: c => c.cte && (!c.simples || c.rr),
+            titulo: c => 'Definir + IBS/CBS ou Incluso por cliente',
+            texto: c => 'Preencha o campo IBS/CBS no Cadastro de Cliente (pagador) ou no Parâmetro Empresa Grupo. Sem nada preenchido, vale + IBS/CBS. Incluso só funciona se o ICMS do CT-e levar o IBS/CBS na base.'},
+        {id:'tabelas', fase:'2027', alvo:'estudo-recomendacoes', quando: c => !c.simples || c.rr,
+            titulo: c => 'Revisar tabela de frete para 2027',
+            texto: c => 'Troque PIS/COFINS por CBS na formação do preço, compare com os pisos mínimos da ANTT e inclua cláusula de repasse tributário nos contratos. Com + IBS/CBS, mudam o total cobrado, a fatura e os títulos a receber.'},
+        {id:'somar-base', fase:'2027', alvo:'base-atua', quando: c => c.cte && (!c.simples || c.rr),
+            titulo: c => 'Definir Somar IBS/CBS na base por UF com a contabilidade',
+            texto: c => 'O tema não está pacificado. Em branco ou Sim, o IBS/CBS entra na base do ICMS a partir de 01/01/2027; Não deixa de somar naquela UF ou regra.'},
         {id:'simular', fase:'2027', alvo:'cfg-simular', quando: c => (c.cte || c.nfe) && (!c.simples || c.rr),
             titulo: c => 'Testar as regras de 2027 em homologação',
-            texto: c => 'Ligue Simular Regras RT 2027 no Parâmetro Filial. Só funciona em homologação e desliga sozinho quando o ambiente passa para produção.'},
+            texto: c => 'Ligue Simular Regras RT 2027 no Parâmetro Filial. Só funciona em homologação, mantém a CBS de 0,90% e o PIS/COFINS e desliga sozinho quando o ambiente passa para produção.'},
         {id:'despesa', fase:'2027', alvo:'cfg-despesa', quando: c => !c.simples,
             titulo: c => 'Ligar a Apuração IBS/CBS Despesa para acompanhar os créditos',
             texto: c => 'Com Sim no Parâmetro Geral, o lançamento de despesas mostra os dados de IBS/CBS por produto e no total.'},
@@ -2566,7 +3446,7 @@ html:not(.js) .decisor{display:none;}
             texto: c => 'A CBS passa a ser recolhida de fato. As exportações contábeis (Questor, Prosoft, Datacoper e padrão) ainda não exportam IBS/CBS.'},
         {id:'tac', fase:'2027', alvo:'muda-2027', quando: c => c.cte && !c.simples,
             titulo: c => 'Se você contrata TAC, tratar o crédito presumido fora do sistema',
-            texto: c => 'A LC 214/2025 prevê crédito presumido na contratação de transportador autônomo pessoa física não contribuinte. O Atua ainda não trata esse crédito.'}
+            texto: c => 'A LC 214/2025 prevê crédito presumido na contratação de transportador autônomo (TAC) ou MEI, com evento próprio no CT-e. O Atua ainda não trata esse crédito.'}
     ];
     const FASES = [['agora', 'Para fazer agora, em 2026'], ['2027', 'Antes de 01/01/2027']];
     const CHAVE_PLANO = 'rt-atua-plano-v1';
